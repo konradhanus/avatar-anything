@@ -1,0 +1,180 @@
+﻿{
+  "1": {
+    "class_type": "LoadBackgroundRemovalModel",
+    "inputs": {
+      "bg_removal_name": "birefnet.safetensors"
+    },
+    "_meta": {
+      "title": "Load BiRefNet"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "view_front.png"
+    },
+    "_meta": {
+      "title": "Front Image"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "view_back.png"
+    },
+    "_meta": {
+      "title": "Back Image"
+    }
+  },
+  "4": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "view_left.png"
+    },
+    "_meta": {
+      "title": "Left Image"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "view_right.png"
+    },
+    "_meta": {
+      "title": "Right Image"
+    }
+  },
+  "6": {
+    "class_type": "RemoveBackground",
+    "inputs": {
+      "bg_removal_model": [
+        "1",
+        0
+      ],
+      "image": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Mask Front"
+    }
+  },
+  "7": {
+    "class_type": "RemoveBackground",
+    "inputs": {
+      "bg_removal_model": [
+        "1",
+        0
+      ],
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Mask Back"
+    }
+  },
+  "8": {
+    "class_type": "RemoveBackground",
+    "inputs": {
+      "bg_removal_model": [
+        "1",
+        0
+      ],
+      "image": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Mask Left"
+    }
+  },
+  "9": {
+    "class_type": "RemoveBackground",
+    "inputs": {
+      "bg_removal_model": [
+        "1",
+        0
+      ],
+      "image": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Mask Right"
+    }
+  },
+  "10": {
+    "class_type": "UTXLoadMeshV2",
+    "inputs": {
+      "mesh_file": "(enter a custom path)",
+      "file_path": "./runs/demo\\03_vecshape\\coarse_mesh.glb",
+      "copy_uvs": false
+    },
+    "_meta": {
+      "title": "Load Coarse Mesh"
+    }
+  },
+  "11": {
+    "class_type": "Direct3DRefineMultiviewClean",
+    "inputs": {
+      "resolution": 1536,
+      "steps": 16,
+      "guidance": 4.0,
+      "max_tokens": 150000,
+      "token_fit": "shrink_to_fit",
+      "seed": 42,
+      "model": "wushuang98/Direct3D-V3",
+      "dtype": "fp16",
+      "offline": true,
+      "use_alpha": true,
+      "output_prefix": "Direct3D_refined",
+      "file_format": "glb",
+      "stage_mode": "cascade",
+      "coarse_mesh": [
+        "10",
+        0
+      ],
+      "image": [
+        "2",
+        0
+      ],
+      "foreground_mask": [
+        "6",
+        0
+      ],
+      "back_image": [
+        "3",
+        0
+      ],
+      "back_mask": [
+        "7",
+        0
+      ],
+      "left_image": [
+        "4",
+        0
+      ],
+      "left_mask": [
+        "8",
+        0
+      ],
+      "right_image": [
+        "5",
+        0
+      ],
+      "right_mask": [
+        "9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Direct3D-V3 Multiview 1536"
+    }
+  }
+}
+

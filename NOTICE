@@ -1,0 +1,28 @@
+Avatar Anything
+Copyright 2026 Konrad Hanus (https://github.com/konradhanus/avatar-anything)
+
+This product includes original pipeline orchestration software, MCP servers,
+Blender retargeting/retopology scripts, hardware installer, and workflow JSON
+definitions developed for Avatar Anything, licensed under the Apache License 2.0.
+
+================================================================================
+BUNDLED THIRD-PARTY UI COMPONENTS
+================================================================================
+
+Liquid Glass WebGL2 UI Components (runner/ui/src/components/liquid-glass/)
+Copyright (c) Bilal Gursen (https://github.com/bilalgursen/liquid-glass)
+Licensed under the MIT License.
+
+================================================================================
+SEPARATELY DOWNLOADED EXTERNAL TOOLS & AI MODELS (NOT INCLUDED IN THIS REPO)
+================================================================================
+
+Avatar Anything is a flow-only orchestration layer. It does NOT vendor,
+redistribute, or re-license any external AI model weights, ComfyUI source code,
+ComfyUI custom nodes, or Blender binaries.
+
+When you run the installer, external repositories and model weights are fetched
+directly from their upstream authors under their own separate licenses (MIT,
+Apache-2.0, GPL-3.0, FLUX Non-Commercial, Qwen Research, Tencent Community
+License, etc.). See THIRD_PARTY_LICENSES.md for the full component-by-component
+license audit, commercial permissions, and regional restrictions.

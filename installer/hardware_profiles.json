@@ -1,0 +1,229 @@
+{
+  "schema_version": "1.0",
+  "project": "avatar-anything",
+  "gpu_profiles": [
+    {
+      "id": "dual_48gb",
+      "name": "Dual-GPU Workstation (2x 24 GB / 48 GB+ VRAM)",
+      "examples": "2x RTX 3090, 2x RTX 4090, 2x RTX A6000, RTX 6000 Ada",
+      "min_vram_gb": 40,
+      "min_gpus": 2,
+      "workers": 2,
+      "max_concurrent_jobs": 2,
+      "d3d_quality": "1536",
+      "retopo_mode": "face_adaptive",
+      "texture_resolution": 2048,
+      "comfy_flags": "--max-upload-size 2048 --disable-dynamic-vram --disable-pinned-memory --disable-async-offload --cache-none",
+      "parallel_stages": ["02_turnaround+03_vecshape", "06b_albedo+06c_mr", "08_anim_bg_gpu1"],
+      "enabled_stages": ["01_concept", "02_turnaround", "03_vecshape", "04_direct3d_v3", "05_cleanup", "05b_retopo", "06_texture", "07_rig", "08_anim", "09_export"],
+      "approx_time_per_char_min": "38-55 min (1536 Hero + 12 anims)",
+      "notes": "Full 10-stage parallel pipeline with split-GPU PBR baking and concurrent character queue."
+    },
+    {
+      "id": "single_24gb",
+      "name": "Single High-VRAM GPU (24 GB VRAM)",
+      "examples": "RTX 3090, RTX 4090, RTX 5090 (32 GB), RTX A5000",
+      "min_vram_gb": 22,
+      "min_gpus": 1,
+      "workers": 1,
+      "max_concurrent_jobs": 1,
+      "d3d_quality": "1536",
+      "retopo_mode": "face_adaptive",
+      "texture_resolution": 2048,
+      "comfy_flags": "--max-upload-size 2048 --cache-none",
+      "parallel_stages": [],
+      "enabled_stages": ["01_concept", "02_turnaround", "03_vecshape", "04_direct3d_v3", "05_cleanup", "05b_retopo", "06_texture", "07_rig", "08_anim", "09_export"],
+      "approx_time_per_char_min": "45-65 min (1536 Hero) / 18 min (1024 Fast)",
+      "notes": "Runs every stage sequentially with INT8 / FP8 / Q4_0 GGUF quantization."
+    },
+    {
+      "id": "single_16gb",
+      "name": "Mid-High GPU (16 GB VRAM)",
+      "examples": "RTX 4060 Ti 16 GB, RTX 4070 Ti Super, RTX 4080, RTX 5070 Ti, RTX 5080",
+      "min_vram_gb": 15,
+      "min_gpus": 1,
+      "workers": 1,
+      "max_concurrent_jobs": 1,
+      "d3d_quality": "1024",
+      "retopo_mode": "face_adaptive",
+      "texture_resolution": 2048,
+      "comfy_flags": "--lowvram --cache-none --max-upload-size 2048",
+      "parallel_stages": [],
+      "enabled_stages": ["01_concept", "02_turnaround", "03_vecshape", "04_direct3d_v3", "05_cleanup", "05b_retopo", "06_texture", "07_rig", "08_anim", "09_export"],
+      "approx_time_per_char_min": "22-35 min (1024 Fast + Klein 4B)",
+      "notes": "Uses Direct3D-V3 1024 mode, FLUX.2 Klein 4B (Apache 2.0), and automatic VRAM flushes between stages."
+    },
+    {
+      "id": "single_12gb",
+      "name": "Mainstream Gaming GPU (12 GB VRAM)",
+      "examples": "RTX 3060 12 GB, RTX 4070, RTX 4070 Super, RTX 5070",
+      "min_vram_gb": 11,
+      "min_gpus": 1,
+      "workers": 1,
+      "max_concurrent_jobs": 1,
+      "d3d_quality": "1024",
+      "retopo_mode": "face_adaptive",
+      "texture_resolution": 1024,
+      "comfy_flags": "--lowvram --cpu-vae --cache-none",
+      "parallel_stages": [],
+      "enabled_stages": ["01_concept", "02_turnaround", "03_vecshape", "05_cleanup", "05b_retopo", "06_texture", "07_rig", "09_export"],
+      "approx_time_per_char_min": "15-25 min (Coarse + Face Retopo + 1K PBR + Rig)",
+      "notes": "Skips heavy 1536 multiview refine by default; uses GGUF Q4 quantized weights + CPU offload."
+    },
+    {
+      "id": "single_8gb",
+      "name": "Entry GPU (8 GB VRAM)",
+      "examples": "RTX 3060 Ti, RTX 3070, RTX 4060, RTX 4060 Laptop",
+      "min_vram_gb": 7,
+      "min_gpus": 1,
+      "workers": 1,
+      "max_concurrent_jobs": 1,
+      "d3d_quality": "coarse",
+      "retopo_mode": "face_adaptive",
+      "texture_resolution": 1024,
+      "comfy_flags": "--novram --cpu-vae --cache-none",
+      "parallel_stages": [],
+      "enabled_stages": ["01_concept", "03_vecshape", "05b_retopo", "07_rig", "09_export"],
+      "approx_time_per_char_min": "10-18 min (Core 3D + Retopo + Auto-Rig + Export)",
+      "notes": "Runs lightweight Q4/INT8 core geometry + Blender retopo + SkinTokens rigging locally; optional remote GPU worker for PBR/Motion."
+    },
+    {
+      "id": "apple_or_remote",
+      "name": "Apple Silicon (MPS) / CPU / Remote GPU Worker",
+      "examples": "Mac M2/M3/M4 (32 GB+ Unified), Linux/Windows + Remote RunPod / Vast.ai / LAN GPU",
+      "min_vram_gb": 0,
+      "min_gpus": 0,
+      "workers": 1,
+      "max_concurrent_jobs": 1,
+      "d3d_quality": "1024",
+      "retopo_mode": "face_adaptive",
+      "texture_resolution": 2048,
+      "comfy_flags": "--force-fp16 --cache-none",
+      "parallel_stages": [],
+      "enabled_stages": ["01_concept", "02_turnaround", "03_vecshape", "04_direct3d_v3", "05_cleanup", "05b_retopo", "06_texture", "07_rig", "08_anim", "09_export"],
+      "approx_time_per_char_min": "Depends on remote GPU or Apple Unified Memory",
+      "notes": "Runs Avatar Anything Studio UI, MCP Server, and Blender 4.2 locally while connecting to a local MPS or remote ComfyUI API endpoint."
+    }
+  ],
+  "license_tracks": {
+    "commercial_safe": {
+      "name": "Commercial-Safe Open Stack (Apache-2.0 / MIT / GPL CLI Boundary)",
+      "summary": "Excludes all Non-Commercial weights (FLUX.2 Klein 9B, Qwen-Image 2.1) and region-restricted weights (Tencent HY-Motion 1.0 excluded in EU/UK/KR). Uses Apache-2.0 & MIT models only; import Mixamo/BVH/custom FBX clips into Stage 09 Blender retargeter.",
+      "models": [
+        {
+          "stage": "01_concept",
+          "name": "Qwen-Image (Base / 2512) + Qwen2.5-VL-7B",
+          "license": "Apache-2.0",
+          "commercial_ok": true,
+          "region_restriction": "None",
+          "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI",
+          "files": [
+            ["https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors", "vae/qwen_image_vae.safetensors", 200000000],
+            ["https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors", 8000000000]
+          ]
+        },
+        {
+          "stage": "02_turnaround",
+          "name": "Qwen-Image-Edit 2511 + Lightning 4-Step + Angles LoRA",
+          "license": "Apache-2.0",
+          "commercial_ok": true,
+          "region_restriction": "None",
+          "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI",
+          "files": [
+            ["https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors", "diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors", 18000000000],
+            ["https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/main/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors", "loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors", 700000000],
+            ["https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA/resolve/main/qwen-image-edit-2511-multiple-angles-lora.safetensors", "loras/qwen-image-edit-2511-multiple-angles-lora.safetensors", 200000000]
+          ]
+        },
+        {
+          "stage": "03_vecshape",
+          "name": "VecShape INT8 (DreamTechAI)",
+          "license": "MIT",
+          "commercial_ok": true,
+          "region_restriction": "None",
+          "url": "https://github.com/Mstafa-awad/VecShape-ComfyUI-nodes",
+          "files": []
+        },
+        {
+          "stage": "04_direct3d_v3",
+          "name": "Direct3D-V3 / Direct3D-S2",
+          "license": "MIT",
+          "commercial_ok": true,
+          "region_restriction": "None",
+          "url": "https://github.com/DreamTechAI/Direct3D-S2",
+          "files": []
+        },
+        {
+          "stage": "06_texture",
+          "name": "UltraTex + FLUX.2 [klein] 4B Base + Qwen3-8B + BiRefNet",
+          "license": "Apache-2.0 / MIT",
+          "commercial_ok": true,
+          "region_restriction": "None",
+          "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B",
+          "files": []
+        },
+        {
+          "stage": "07_rig",
+          "name": "SkinTokens INT8 (VAST-AI-Research)",
+          "license": "MIT",
+          "commercial_ok": true,
+          "region_restriction": "None",
+          "url": "https://huggingface.co/Aero-Ex/ComfyUI-SkinToken",
+          "files": [
+            ["https://huggingface.co/Aero-Ex/ComfyUI-SkinToken/resolve/main/checkpoints/skintokens_int8_convrot.safetensors", "checkpoints/skintokens_int8_convrot.safetensors", 600000000]
+          ]
+        }
+      ]
+    },
+    "full_research": {
+      "name": "Full Quality Research / Non-Commercial Stack (All 10 Stages)",
+      "summary": "Includes Qwen-Image 2.1 (Research), FLUX.2 Klein 9B (FLUX Non-Commercial), and optional HY-Motion 1.0 (Tencent Community License — NOT licensed in EU, UK, or South Korea). Personal/research evaluation only.",
+      "models": [
+        {
+          "stage": "01_concept",
+          "name": "Qwen-Image 2.1 INT8",
+          "license": "Qwen Research License (Non-Commercial)",
+          "commercial_ok": false,
+          "region_restriction": "Non-commercial research terms",
+          "url": "https://huggingface.co/Qwen",
+          "files": []
+        },
+        {
+          "stage": "06_texture",
+          "name": "UltraTex + FLUX.2 [klein] 9B Q4_0 GGUF",
+          "license": "FLUX Non-Commercial License",
+          "commercial_ok": false,
+          "region_restriction": "Non-commercial unless BFL commercial license acquired",
+          "url": "https://huggingface.co/black-forest-labs",
+          "files": []
+        },
+        {
+          "stage": "08_anim",
+          "name": "HY-Motion 1.0 (Tencent)",
+          "license": "Tencent HY-Motion 1.0 Community License",
+          "commercial_ok": false,
+          "region_restriction": "EXCLUDED in EU, UK, and South Korea",
+          "url": "https://huggingface.co/Aero-Ex/Hy-Motion1.0",
+          "files": [
+            ["https://huggingface.co/Aero-Ex/Hy-Motion1.0/resolve/main/hymotion/HY-Motion-1.0/latest.ckpt", "hymotion/HY-Motion-1.0/latest.ckpt", 3500000000]
+          ]
+        }
+      ]
+    }
+  },
+  "external_repos": [
+    {"name": "ComfyUI", "url": "https://github.com/comfyanonymous/ComfyUI.git", "license": "GPL-3.0", "role": "Local inference backend (separate HTTP server)"},
+    {"name": "ComfyUI-GGUF", "url": "https://github.com/city96/ComfyUI-GGUF.git", "license": "Apache-2.0", "role": "GGUF Q4/Q8 model loader"},
+    {"name": "ComfyUI-KJNodes", "url": "https://github.com/kijai/ComfyUI-KJNodes.git", "license": "GPL-3.0", "role": "Utility image/tensor nodes"},
+    {"name": "ComfyUI-Memory-Cleaner", "url": "https://github.com/Mstafa-awad/ComfyUI-Memory-Cleaner.git", "license": "GPL-3.0", "role": "VRAM flush between stages"},
+    {"name": "VecShape-ComfyUI-nodes", "url": "https://github.com/Mstafa-awad/VecShape-ComfyUI-nodes.git", "license": "MIT", "role": "Stage 03 Coarse 3D mesh"},
+    {"name": "WTiVo-WatertightVoxel-ComfyuiNode", "url": "https://github.com/Mstafa-awad/WTiVo-WatertightVoxel-ComfyuiNode.git", "license": "GPL-3.0", "role": "Stage 05 Watertight cleanup"},
+    {"name": "WTiVo-FastMergeByDistance", "url": "https://github.com/Mstafa-awad/WTiVo-FastMergeByDistance.git", "license": "MIT", "role": "Stage 05 Vertex weld"},
+    {"name": "LODTailor-The-Mesh-Trimmer-ComfyuiNode", "url": "https://github.com/Mstafa-awad/LODTailor-The-Mesh-Trimmer-ComfyuiNode.git", "license": "GPL-3.0", "role": "Stage 05 Mesh decimation"},
+    {"name": "UltraTex-ComfyUI-nodes", "url": "https://github.com/Mstafa-awad/UltraTex-ComfyUI-nodes.git", "license": "GPL-3.0", "role": "Stage 06 Multi-view PBR baking"},
+    {"name": "ComfyUI-SkinTokens", "url": "https://github.com/Aero-Ex/ComfyUI-SkinTokens.git", "license": "MIT", "role": "Stage 07 Auto-rig & skinning"},
+    {"name": "ComfyUI-LATO2", "url": "https://github.com/sakalond/ComfyUI-LATO2.git", "license": "GPL-3.0", "role": "Optional Stage 05b AI retopo"},
+    {"name": "ComfyUI-HyMotion", "url": "https://github.com/Aero-Ex/ComfyUI-HyMotion.git", "license": "Unspecified (check upstream)", "role": "Optional Stage 08 motion (research track)"},
+    {"name": "mcp-for-blender", "url": "https://github.com/ahujasid/mcp-for-blender.git", "license": "GPL-3.0", "role": "Optional Blender live MCP socket"}
+  ]
+}

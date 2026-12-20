@@ -1,0 +1,76 @@
+﻿{
+  "1": {
+    "class_type": "UTXLoadMeshV2",
+    "inputs": {
+      "mesh_file": "(enter a custom path)",
+      "file_path": "./runs/demo\\04_direct3d_v3\\refined_mesh.glb",
+      "copy_uvs": false
+    },
+    "_meta": {
+      "title": "Load High-Poly Mesh"
+    }
+  },
+  "2": {
+    "class_type": "WTiVoNativeMeshToMesh",
+    "inputs": {
+      "input_res": 768,
+      "final_res": 768,
+      "proxy_points": 4000000,
+      "proxy_eps_scale": 1.0,
+      "proxy_feature_weight": 1.5,
+      "lambda_fill": 20.0,
+      "threads": 16,
+      "thin_iso_vox": 0.0,
+      "faithc_component_mode": "largest",
+      "mesh": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "WTiVo Watertight"
+    }
+  },
+  "3": {
+    "class_type": "LODTailorTheMeshTrimmer",
+    "inputs": {
+      "blender_path": "C:\\Program Files\\Blender Foundation\\Blender 4.2\\blender.exe",
+      "target_tris": 120000,
+      "passes": 3,
+      "tolerance": 1.05,
+      "intermediate_ratio": 0.5,
+      "last_ratio": 0.25,
+      "final_ratio": 0.2,
+      "triangulate": true,
+      "symmetry": false,
+      "voxel_rebuild": true,
+      "relative_voxel_size": 0.0015,
+      "minimum_voxel_size": 1e-06,
+      "seal_distance": 0.0001,
+      "seal_max_steps": 100,
+      "seal_keep_trying": true,
+      "timeout_seconds": 1800,
+      "mesh": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LODTailor Mesh Trimmer"
+    }
+  },
+  "7": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "05_cleanup/watertight_lowpoly",
+      "mesh": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Clean GLB"
+    }
+  }
+}
+

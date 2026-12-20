@@ -1,0 +1,302 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Liquid Glass Studio Backdrop & Surface System
+   Calibrated for WebGL2 bezel refraction (bilalgursen/liquid-glass).
+   Important:
+   1. No background-color transition on `body`, so theme switches flush
+      immediately before Liquid Glass MutationObserver samples `surfaceColorOf`.
+   2. Backdrop orbs and refraction grid live as real DOM elements inside
+      `.lg-studio-backdrop` (not `::after`), because `dom-snapshot.ts` reads
+      real DOM boxes/gradients and ignores pseudo-elements.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #dce4f2;
+  color: #141824;
+  overflow-x: clip;
+}
+
+html.dark body {
+  background-color: #080b13;
+  color: #f3f6fc;
+}
+
+/* Living refraction backdrop behind all WebGL2 GlassCards */
+.lg-studio-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(148deg, #e7eefb 0%, #d4e0f4 48%, #e4e4f5 100%);
+}
+
+html.dark .lg-studio-backdrop {
+  background: linear-gradient(148deg, #070a12 0%, #0e1526 52%, #0a0f1d 100%);
+}
+
+/* Real DOM ambient light fields so WebGL2 glass bezels physically bend vivid colour rims */
+.lg-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.lg-orb-sky {
+  top: -12%;
+  left: -6%;
+  width: 58vw;
+  height: 58vw;
+  max-width: 820px;
+  max-height: 820px;
+  background: radial-gradient(circle at 50% 50%, rgba(56, 152, 255, 0.44) 0%, rgba(56, 152, 255, 0.14) 44%, rgba(56, 152, 255, 0) 72%);
+}
+
+.lg-orb-amber {
+  top: -10%;
+  right: -6%;
+  width: 48vw;
+  height: 48vw;
+  max-width: 700px;
+  max-height: 700px;
+  background: radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.36) 0%, rgba(245, 158, 11, 0.11) 46%, rgba(251, 146, 60, 0) 72%);
+}
+
+.lg-orb-violet {
+  bottom: -16%;
+  right: 8%;
+  width: 54vw;
+  height: 54vw;
+  max-width: 780px;
+  max-height: 780px;
+  background: radial-gradient(circle at 50% 50%, rgba(124, 92, 255, 0.36) 0%, rgba(139, 92, 246, 0.12) 45%, rgba(124, 92, 255, 0) 72%);
+}
+
+.lg-orb-teal {
+  bottom: -14%;
+  left: 6%;
+  width: 46vw;
+  height: 46vw;
+  max-width: 680px;
+  max-height: 680px;
+  background: radial-gradient(circle at 50% 50%, rgba(20, 184, 166, 0.34) 0%, rgba(45, 212, 191, 0.1) 46%, rgba(20, 184, 166, 0) 72%);
+}
+
+html.dark .lg-orb-sky {
+  background: radial-gradient(circle at 50% 50%, rgba(45, 136, 255, 0.42) 0%, rgba(45, 136, 255, 0.14) 44%, rgba(45, 136, 255, 0) 72%);
+}
+
+html.dark .lg-orb-amber {
+  background: radial-gradient(circle at 50% 50%, rgba(245, 158, 56, 0.30) 0%, rgba(245, 158, 56, 0.09) 46%, rgba(245, 158, 56, 0) 72%);
+}
+
+html.dark .lg-orb-violet {
+  background: radial-gradient(circle at 50% 50%, rgba(124, 88, 255, 0.36) 0%, rgba(124, 88, 255, 0.11) 46%, rgba(124, 88, 255, 0) 72%);
+}
+
+html.dark .lg-orb-teal {
+  background: radial-gradient(circle at 50% 50%, rgba(20, 184, 166, 0.28) 0%, rgba(20, 184, 166, 0.08) 46%, rgba(20, 184, 166, 0) 72%);
+}
+
+/* Real DOM architectural sheen grid — visible to dom-snapshot.ts so glass bezels refract lines! */
+.lg-refract-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(30, 58, 138, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 58, 138, 0.085) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+html.dark .lg-refract-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 197, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 197, 255, 0.07) 1px, transparent 1px);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+}
+
+/* Inset frosted textareas & native wells inside GlassCards */
+.lg-well {
+  background: rgba(255, 255, 255, 0.76);
+  color: #141824;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.lg-well::placeholder {
+  color: rgba(20, 24, 36, 0.45);
+}
+
+.lg-well:focus-within,
+.lg-well:focus {
+  border-color: rgba(37, 132, 255, 0.78);
+  box-shadow: 0 0 0 3px rgba(50, 145, 255, 0.18), inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+html.dark .lg-well {
+  background: rgba(9, 13, 24, 0.52);
+  color: #f3f6fc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.38);
+}
+
+html.dark .lg-well::placeholder {
+  color: rgba(226, 232, 240, 0.42);
+}
+
+html.dark .lg-well:focus-within,
+html.dark .lg-well:focus {
+  border-color: rgba(56, 152, 255, 0.85);
+  box-shadow: 0 0 0 3px rgba(56, 152, 255, 0.22), inset 0 1px 3px rgba(0, 0, 0, 0.38);
+}
+
+/* Compact frosted telemetry capsules — high contrast in BOTH Light & Dark modes */
+.lg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: #1e293b;
+  backdrop-filter: blur(10px);
+}
+
+html.dark .lg-pill {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(242, 246, 255, 0.90);
+}
+
+.lg-pill-ok {
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #047857 !important;
+}
+
+html.dark .lg-pill-ok {
+  border-color: rgba(52, 211, 153, 0.48) !important;
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #6ee7b7 !important;
+}
+
+.lg-pill-warn {
+  border-color: rgba(217, 119, 6, 0.48) !important;
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #92400e !important;
+}
+
+html.dark .lg-pill-warn {
+  border-color: rgba(251, 191, 36, 0.52) !important;
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #fde68a !important;
+}
+
+.lg-pill-err {
+  border-color: rgba(220, 38, 38, 0.48) !important;
+  background: rgba(239, 68, 68, 0.15) !important;
+  color: #b91c1c !important;
+}
+
+html.dark .lg-pill-err {
+  border-color: rgba(248, 113, 113, 0.52) !important;
+  background: rgba(239, 68, 68, 0.17) !important;
+  color: #fca5a5 !important;
+}
+
+/* Fullscreen 3D preview container */
+.lg-viewport-fs:fullscreen,
+.lg-viewport-fs.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0 !important;
+  background: #0a0c12;
+  display: flex;
+  flex-direction: column;
+}
+
+.lg-viewport-fs:fullscreen .lg-viewport-stage,
+.lg-viewport-fs.is-expanded .lg-viewport-stage {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0;
+}
+
+/* Sleek animation timeline scrubber */
+.lg-timeline-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+  outline: none;
+  cursor: pointer;
+}
+
+.lg-timeline-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+  cursor: pointer;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.36);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.58);
+}

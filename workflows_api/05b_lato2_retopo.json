@@ -1,0 +1,41 @@
+﻿{
+  "1": {
+    "class_type": "UTXLoadMeshV2",
+    "inputs": {
+      "mesh_file": "(enter a custom path)",
+      "file_path": "./runs/demo\\05_cleanup\\watertight_lowpoly.glb",
+      "copy_uvs": false
+    },
+    "_meta": {
+      "title": "Load Clean Mesh"
+    }
+  },
+  "2": {
+    "class_type": "LATO2Remesh",
+    "inputs": {
+      "vertex_count": 4500,
+      "seed": 42,
+      "mesh": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LATO.2 AI Retopo"
+    }
+  },
+  "3": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "05b_retopo/lato2_retopo",
+      "mesh": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save LATO.2 GLB"
+    }
+  }
+}
+

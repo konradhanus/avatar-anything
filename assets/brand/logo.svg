@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect width="64" height="64" fill="#0E1426"/>
+  <!-- Left half: architectural wireframe + rig joints -->
+  <path d="M32 10 L21 14 L17 24 L19 36 L25 43 L22 50 L12 54 L32 54" stroke="#62B5E8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M32 10 L32 54 M21 14 L25 26 L19 36 M17 24 L32 24 M19 36 L32 36 M25 26 L32 31 M25 43 L32 45 M22 50 L32 48" stroke="#62B5E8" stroke-width="1" opacity="0.7"/>
+  <!-- Rigging joint bone links -->
+  <path d="M21 31 L25 41 L16 51 L29 48 L25 41" stroke="#E85D3F" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="21" cy="31" r="2.2" fill="#E85D3F"/>
+  <circle cx="25" cy="41" r="2.2" fill="#E85D3F"/>
+  <circle cx="16" cy="51" r="2.2" fill="#E85D3F"/>
+  <circle cx="29" cy="48" r="2.2" fill="#E85D3F"/>
+  <!-- Right half: sculpted faceted 3D titanium bust -->
+  <polygon points="32,10 43,14 47,24 45,36 39,43 42,50 52,54 32,54" fill="#D9DFE8"/>
+  <polygon points="32,10 43,14 39,24 32,24" fill="#EFF3F8"/>
+  <polygon points="39,24 47,24 45,36 39,35" fill="#B6C0D0"/>
+  <polygon points="32,24 39,24 39,35 32,36" fill="#DCE2EC"/>
+  <polygon points="32,36 39,35 45,36 39,43 32,45" fill="#A3AEBF"/>
+  <polygon points="32,45 39,43 42,50 52,54 32,54" fill="#C7D0DD"/>
+</svg>

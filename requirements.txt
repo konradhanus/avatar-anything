@@ -1,0 +1,8 @@
+# Avatar Anything — Core Orchestrator & MCP Server Dependencies
+# (External AI model runtimes like PyTorch/ComfyUI are installed separately by installer/setup_avatar_anything.py)
+aiohttp>=3.9.0
+mcp>=1.6.0
+Pillow>=10.0.0
+trimesh>=4.4.0
+numpy>=1.26.0
+requests>=2.31.0

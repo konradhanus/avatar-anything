@@ -1,0 +1,54 @@
+﻿{
+  "4": {
+    "class_type": "UTXLoadMeshV2",
+    "inputs": {
+      "mesh_file": "(enter a custom path)",
+      "file_path": "./runs/demo\\05b_retopo\\retopo.glb",
+      "copy_uvs": false
+    },
+    "_meta": {
+      "title": "Load Retopo Mesh"
+    }
+  },
+  "5": {
+    "class_type": "UTXUnwrapMeshUVV25",
+    "inputs": {
+      "atlas_size": 2048,
+      "uv_mode": "comfy_gpu",
+      "padding": 4,
+      "mesh": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Auto UV Unwrap 2K"
+    }
+  },
+  "6": {
+    "class_type": "UTXCreate3DFile",
+    "inputs": {
+      "mesh": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Pack UV Mesh GLB"
+    }
+  },
+  "7": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "06_texture/uv_unwrapped",
+      "mesh": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save UV Mesh"
+    }
+  }
+}
+

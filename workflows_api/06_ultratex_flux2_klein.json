@@ -1,0 +1,272 @@
+﻿{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "concept_front.png"
+    },
+    "_meta": {
+      "title": "Load Concept"
+    }
+  },
+  "2": {
+    "class_type": "LoadBackgroundRemovalModel",
+    "inputs": {
+      "bg_removal_name": "birefnet.safetensors"
+    },
+    "_meta": {
+      "title": "Load BiRefNet"
+    }
+  },
+  "3": {
+    "class_type": "RemoveBackground",
+    "inputs": {
+      "bg_removal_model": [
+        "2",
+        0
+      ],
+      "image": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Remove BG Mask"
+    }
+  },
+  "4": {
+    "class_type": "UTXLoadMeshV2",
+    "inputs": {
+      "mesh_file": "(enter a custom path)",
+      "file_path": "./runs/demo\\05b_retopo\\lato2_retopo.glb",
+      "copy_uvs": false
+    },
+    "_meta": {
+      "title": "Load Retopo Mesh"
+    }
+  },
+  "5": {
+    "class_type": "UTXUnwrapMeshUVV25",
+    "inputs": {
+      "atlas_size": 2048,
+      "uv_mode": "comfy_gpu",
+      "padding": 4,
+      "mesh": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Auto UV Unwrap"
+    }
+  },
+  "6": {
+    "class_type": "UTXPrepareTextureV25",
+    "inputs": {
+      "alignment": "front",
+      "mask_polarity": "foreground",
+      "normal_mode": "smooth",
+      "normal_view_resolution": 1024,
+      "camera_fit": "native_mesh_fit",
+      "image_margin_percent": 2.0,
+      "image_padding_pixels": 8,
+      "reference_zoom": 1.0,
+      "mesh": [
+        "5",
+        0
+      ],
+      "reference": [
+        "1",
+        0
+      ],
+      "mask": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Prepare UltraTex Conditioning"
+    }
+  },
+  "7": {
+    "class_type": "UnetLoaderGGUF",
+    "inputs": {
+      "unet_name": "flux-2-klein-base-9b-Q4_0.gguf"
+    },
+    "_meta": {
+      "title": "Load FLUX.2 Klein 9B Q4_0"
+    }
+  },
+  "8": {
+    "class_type": "CLIPLoaderGGUF",
+    "inputs": {
+      "clip_name": "Qwen3-8B-Q4_K_M.gguf",
+      "type": "flux2"
+    },
+    "_meta": {
+      "title": "Load Qwen3-8B GGUF"
+    }
+  },
+  "9": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    },
+    "_meta": {
+      "title": "Load FLUX2 VAE"
+    }
+  },
+  "10": {
+    "class_type": "UTXTextEncode",
+    "inputs": {
+      "text": "",
+      "clip": [
+        "8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Pos Text"
+    }
+  },
+  "11": {
+    "class_type": "UTXTextEncode",
+    "inputs": {
+      "text": "",
+      "clip": [
+        "8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Neg Text"
+    }
+  },
+  "12": {
+    "class_type": "UTXGenerateTextureViewsV23",
+    "inputs": {
+      "lora_name": "ultratex_flux2.safetensors",
+      "lora_strength": 1.0,
+      "decoder_name": "ultratex_flux2_decoder.pt",
+      "task": "albedo",
+      "view_resolution": 1024,
+      "view_count": 10,
+      "seed": 42,
+      "steps": 20,
+      "guidance": 4.0,
+      "denoise": 1.0,
+      "sparse_retention": 0.2,
+      "extra_angle_mode": "guided",
+      "extra_denoise": 0.55,
+      "extra_steps": 16,
+      "tiled_decode": true,
+      "source": [
+        "6",
+        0
+      ],
+      "model": [
+        "7",
+        0
+      ],
+      "vae": [
+        "9",
+        0
+      ],
+      "positive": [
+        "10",
+        0
+      ],
+      "negative": [
+        "11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "UltraTex Albedo 10-View"
+    }
+  },
+  "13": {
+    "class_type": "UTXGenerateTextureViewsV23",
+    "inputs": {
+      "lora_name": "ultratex_flux2_mr.safetensors",
+      "lora_strength": 1.0,
+      "decoder_name": "ultratex_flux2_decoder.pt",
+      "task": "mr",
+      "view_resolution": 1024,
+      "view_count": 10,
+      "seed": 42,
+      "steps": 16,
+      "guidance": 4.0,
+      "denoise": 1.0,
+      "sparse_retention": 0.2,
+      "extra_angle_mode": "guided",
+      "extra_denoise": 0.55,
+      "extra_steps": 12,
+      "tiled_decode": true,
+      "source": [
+        "6",
+        0
+      ],
+      "model": [
+        "7",
+        0
+      ],
+      "vae": [
+        "9",
+        0
+      ],
+      "positive": [
+        "10",
+        0
+      ],
+      "negative": [
+        "11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "UltraTex Metallic/Roughness"
+    }
+  },
+  "14": {
+    "class_type": "UTXFastSurfaceTextureBaker",
+    "inputs": {
+      "texture_size": 2048,
+      "completion": "surface_fill",
+      "upscale_mode": "fast_detail",
+      "device": "auto",
+      "albedo_setup": [
+        "12",
+        3
+      ],
+      "albedo_views": [
+        "12",
+        0
+      ],
+      "mr_setup": [
+        "13",
+        3
+      ],
+      "mr_views": [
+        "13",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Fast Surface PBR Baker 2K"
+    }
+  },
+  "15": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "06_texture/textured_character",
+      "mesh": [
+        "14",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Save Textured GLB"
+    }
+  }
+}
+

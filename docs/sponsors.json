@@ -1,0 +1,48 @@
+{
+  "support": {
+    "stripe_connect_account_id": "acct_1RKw6RR8hLbatFPj",
+    "stripe_payment_link_coffee": "",
+    "stripe_payment_link_supporter": "",
+    "stripe_payment_link_sponsor": "",
+    "buy_me_a_coffee_url": "",
+    "github_sponsors_url": "https://github.com/sponsors/konradhanus",
+    "sponsor_contact_email": "https://github.com/konradhanus/avatar-anything/issues/new?title=Sponsor+Inquiry",
+    "note": "Create Stripe Payment Links (https://buy.stripe.com/...) inside your Stripe Express account (acct_1RKw6RR8hLbatFPj) or connect Buy Me a Coffee, then paste the public URLs above to activate live one-click checkout on the website."
+  },
+  "tiers": [
+    {
+      "id": "coffee",
+      "name": "Buy Me a Coffee",
+      "amount_usd": 5,
+      "cadence": "one-time",
+      "perks": "Supports GPU electricity & open-source maintenance"
+    },
+    {
+      "id": "silver",
+      "name": "Silver Sponsor",
+      "amount_usd": 49,
+      "cadence": "monthly",
+      "perks": "Logo & link in README.md and website sponsor ledger"
+    },
+    {
+      "id": "gold",
+      "name": "Gold Sponsor",
+      "amount_usd": 199,
+      "cadence": "monthly",
+      "perks": "Featured placement on README hero, website, and priority GPU profile testing"
+    },
+    {
+      "id": "platinum",
+      "name": "Platinum Studio Partner",
+      "amount_usd": 499,
+      "cadence": "monthly",
+      "perks": "Top-banner placement, dedicated Discord/issue triage, custom engine export support"
+    }
+  ],
+  "sponsors": {
+    "platinum": [],
+    "gold": [],
+    "silver": [],
+    "backers": []
+  }
+}

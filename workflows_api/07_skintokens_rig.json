@@ -1,0 +1,62 @@
+﻿{
+  "1": {
+    "class_type": "UTXLoadMeshV2",
+    "inputs": {
+      "mesh_file": "(enter a custom path)",
+      "file_path": "./runs/demo\\06_texture\\textured_character.glb",
+      "copy_uvs": true
+    },
+    "_meta": {
+      "title": "Load Textured Mesh"
+    }
+  },
+  "2": {
+    "class_type": "SkinTokensModelLoader",
+    "inputs": {
+      "model_name": "skintokens_int8_convrot.safetensors"
+    },
+    "_meta": {
+      "title": "Load SkinTokens INT8"
+    }
+  },
+  "3": {
+    "class_type": "SkinTokensGenerator",
+    "inputs": {
+      "seed": 42,
+      "num_beams": 10,
+      "top_k": 5,
+      "top_p": 0.95,
+      "temperature": 1.0,
+      "repetition_penalty": 2.0,
+      "use_skeleton": false,
+      "bone_names": "mixamo",
+      "postprocess": false,
+      "skeleton_style": "articulation",
+      "model": [
+        "2",
+        0
+      ],
+      "model_3d": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SkinTokens Auto-Rig"
+    }
+  },
+  "4": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "filename_prefix": "07_rig/rigged_character",
+      "mesh": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Rigged GLB"
+    }
+  }
+}
+

@@ -1,0 +1,46 @@
+# Runtime outputs, models, caches, and local configs (never commit third-party weights!)
+runs/
+cache/
+logs/
+third_party_runtime/
+models/
+pipeline_config.json
+*.log
+*.ckpt
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.bin
+*.onnx
+*.glb
+*.gltf
+*.fbx
+*.blend
+*.blend1
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Node / UI build artifacts
+runner/ui/node_modules/
+runner/ui/dist/
+runner/static/
+node_modules/
+
+# Desktop app runtime / binaries / profiles
+desktop_app/build/
+desktop_app/window_profile/
+*.exe
+*.ico
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.env
+.env.*
+.hallmark/
