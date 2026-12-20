@@ -1,20 +1,33 @@
 :root {
-  /* Midnight theme tokens (Hallmark v2.0.0) */
-  --color-paper: oklch(14% 0.048 264);
-  --color-paper-2: oklch(18.5% 0.052 264);
-  --color-paper-3: oklch(23% 0.055 264);
-  --color-ink: oklch(95% 0.016 250);
-  --color-ink-2: oklch(88% 0.05 245);
-  --color-muted: oklch(73% 0.04 256);
-  --color-rule: oklch(29% 0.058 264);
-  --color-rule-2: oklch(40% 0.06 262);
-  --color-accent: oklch(80% 0.11 230);
-  --color-accent-2: oklch(58% 0.1 236);
-  --color-accent-ink: oklch(16% 0.05 264);
-  --color-focus: oklch(84% 0.12 228);
-  --color-inset-line: oklch(95% 0.016 250 / 0.1);
-  --color-scrim: oklch(10% 0.048 264 / 0.78);
-  --color-selection-bg: oklch(80% 0.11 230 / 0.28);
+  /* Avatar-Anything Liquid Glass / Glassmorphism Palette (matched to Studio WebGL2 UI) */
+  --color-paper: oklch(13% 0.032 258);
+  --color-paper-2: oklch(17.5% 0.036 256);
+  --color-paper-3: oklch(22% 0.04 252);
+  --color-glass: oklch(20% 0.036 256 / 0.56);
+  --color-glass-strong: oklch(16% 0.034 258 / 0.72);
+  --color-glass-well: oklch(11% 0.028 260 / 0.68);
+  --color-glass-rim: oklch(95% 0.015 245 / 0.18);
+  --color-glass-rim-bright: oklch(98% 0.01 245 / 0.30);
+  --color-glass-sheen: oklch(98% 0.01 245 / 0.09);
+
+  --color-ink: oklch(96% 0.012 248);
+  --color-ink-2: oklch(86% 0.032 246);
+  --color-muted: oklch(72% 0.032 252);
+  --color-rule: oklch(95% 0.014 250 / 0.12);
+  --color-rule-2: oklch(95% 0.016 250 / 0.24);
+
+  --color-accent: oklch(76% 0.14 232);
+  --color-accent-2: oklch(62% 0.14 238);
+  --color-accent-ink: oklch(14% 0.036 258);
+  --color-focus: oklch(84% 0.13 228);
+  --color-inset-line: oklch(96% 0.014 248 / 0.12);
+  --color-selection-bg: oklch(76% 0.14 232 / 0.28);
+
+  /* Ambient Liquid Glass refraction blooms (Sky + Studio Ember matching runner/ui/src/index.css) */
+  --backdrop-bloom:
+    radial-gradient(ellipse 42% 38% at 14% 12%, oklch(62% 0.16 242 / 0.28) 0%, oklch(62% 0.16 242 / 0) 70%),
+    radial-gradient(ellipse 36% 32% at 88% 10%, oklch(70% 0.16 55 / 0.20) 0%, oklch(70% 0.16 55 / 0) 70%);
+  --grid-line: oklch(84% 0.08 242 / 0.065);
 
   /* Typography */
   --font-display: "Mona Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -27,12 +40,12 @@
   --tracking-figure: -0.03em;
 
   /* Type scale */
-  --text-display: clamp(2.75rem, 4.7vw, 4.35rem);
-  --text-display-s: clamp(2.25rem, 3.6vw, 3.5rem);
-  --text-figure: clamp(4rem, 7.5vw, 6.75rem);
-  --text-section: clamp(2.1rem, 3.3vw, 3.25rem);
-  --text-title: clamp(1.25rem, 1.55vw, 1.5rem);
-  --text-lead: clamp(1.125rem, 1.35vw, 1.3125rem);
+  --text-display: clamp(2.65rem, 4.4vw, 4.1rem);
+  --text-display-s: clamp(2.15rem, 3.4vw, 3.25rem);
+  --text-figure: clamp(3.75rem, 7vw, 6.25rem);
+  --text-section: clamp(2.05rem, 3.1vw, 3rem);
+  --text-title: clamp(1.2rem, 1.45vw, 1.4rem);
+  --text-lead: clamp(1.08rem, 1.3vw, 1.25rem);
   --text-md: 1rem;
   --text-sm: 0.875rem;
 
@@ -50,19 +63,19 @@
 
   --section-gap-s: 120px;
   --section-gap: 144px;
-  --section-gap-l: 172px;
 
   /* Layout */
   --container: 1440px;
   --gutter: clamp(20px, 4.4vw, 64px);
   --gap-columns: 32px;
-  --nav-height: 68px;
+  --nav-height: 74px;
 
-  /* Geometry & Depth */
-  --radius-card: 0px;
-  --radius-pill: 0px;
+  /* Concentric Glassmorphism geometry */
+  --radius-card: 24px;
+  --radius-inner: 16px;
+  --radius-pill: 9999px;
   --rule-hair: 1px;
-  --shadow-card: 0 24px 48px -24px oklch(6% 0.04 264 / 0.72);
+  --shadow-glass: inset 0 1px 0 var(--color-glass-sheen);
 
   /* Motion */
   --dur-micro: 120ms;

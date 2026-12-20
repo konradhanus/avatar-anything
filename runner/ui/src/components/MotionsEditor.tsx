@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronUp, Copy, Film, Play, Plus, Repeat, Smile, Swords, Trash2, Users } from 'lucide-react'
 import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from './liquid-glass'
+import { useI18n } from '../i18n/translations'
 import { MOTION_PRESETS, type MotionItem } from '../types'
 
 const LOOP_KEYS = ['idle', 'walk', 'march', 'run', 'jog', 'sprint', 'work', 'breathe', 'patrol', 'carry', 'talk', 'dance', 'stand', 'loop']
@@ -20,12 +21,6 @@ interface MotionsEditorProps {
   hasExistingRun: boolean
 }
 
-function formatMotionCount(n: number) {
-  if (n === 1) return '1 ruch'
-  if (n >= 2 && n <= 4) return `${n} ruchy`
-  return `${n} ruchow`
-}
-
 export function MotionsEditor({
   motions,
   onChange,
@@ -33,7 +28,11 @@ export function MotionsEditor({
   onRunStage08,
   hasExistingRun,
 }: MotionsEditorProps) {
+  const { t, fmt } = useI18n()
   const [expanded, setExpanded] = useState(true)
+
+  const formatMotionCount = (n: number) =>
+    n === 1 ? t.motionsCountOne : fmt(t.motionsCountMany, { n })
 
   const applyPreset = (key: 'civilian' | 'rts' | 'combat') => {
     const preset = MOTION_PRESETS[key]
@@ -88,25 +87,25 @@ export function MotionsEditor({
           className="flex cursor-pointer items-center gap-2 text-left text-xs font-semibold opacity-85 transition-opacity hover:opacity-100"
         >
           <Film className="size-3.5 text-sky-500 dark:text-sky-400" />
-          <span>Ruchy i animacje (HY-Motion · Dual-GPU etap 08)</span>
+          <span>{t.motionsTitle}</span>
           <span className="lg-pill h-6! px-2.5! text-[11px]!">{formatMotionCount(motions.length)}</span>
           {expanded ? <ChevronUp className="size-3.5 opacity-60" /> : <ChevronDown className="size-3.5 opacity-60" />}
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <GlassButtonGroup size="sm" material="clear" aria-label="Presety animacji">
+          <GlassButtonGroup size="sm" material="clear" aria-label={t.motionsTitle}>
             <GlassButtonGroupItem onClick={addMotion}>
-              <Plus /> Dodaj ruch
+              <Plus /> {t.addMotion}
             </GlassButtonGroupItem>
             <GlassButtonGroupSeparator />
             <GlassButtonGroupItem onClick={() => applyPreset('civilian')}>
-              <Smile /> Cywil / NPC (5)
+              <Smile /> {t.presetCivilian}
             </GlassButtonGroupItem>
             <GlassButtonGroupItem onClick={() => applyPreset('rts')}>
-              <Users /> Pakiet RTS (5)
+              <Users /> {t.presetRts}
             </GlassButtonGroupItem>
             <GlassButtonGroupItem onClick={() => applyPreset('combat')}>
-              <Swords /> Walka (5)
+              <Swords /> {t.presetCombat}
             </GlassButtonGroupItem>
           </GlassButtonGroup>
 
@@ -119,7 +118,7 @@ export function MotionsEditor({
             icon={<Play />}
             onClick={onRunStage08}
           >
-            Generuj ruchy (08)
+            {t.generateMotions}
           </GlassButton>
         </div>
       </div>
@@ -136,11 +135,11 @@ export function MotionsEditor({
                 type="text"
                 value={motion.name}
                 onChange={(e) => updateRow(idx, { name: e.target.value })}
-                placeholder="np. walk"
+                placeholder={t.motionNamePlaceholder}
                 className="lg-well h-8 rounded-full px-3 text-xs outline-none"
               />
               <span
-                title={isCyclicMotion(motion.name) ? 'Auto-petla (seamless loop blend w etapie 09)' : 'Jednorazowa animacja (one-shot)'}
+                title={isCyclicMotion(motion.name) ? t.motionLoopTitle : t.motionOneShotTitle}
                 className={`inline-flex h-6 items-center justify-center gap-1 rounded-full border font-mono-code text-[10px] font-semibold ${
                   isCyclicMotion(motion.name)
                     ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
@@ -159,7 +158,7 @@ export function MotionsEditor({
                 type="text"
                 value={motion.prompt}
                 onChange={(e) => updateRow(idx, { prompt: e.target.value })}
-                placeholder="Opisz ruch po angielsku, np. A character walks forward calmly..."
+                placeholder={t.motionPromptPlaceholder}
                 className="lg-well h-8 rounded-full px-3.5 text-xs outline-none"
               />
               <div className="relative flex items-center">
@@ -180,7 +179,7 @@ export function MotionsEditor({
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  title="Duplikuj ten ruch"
+                  title={t.duplicateMotion}
                   onClick={() => duplicateMotion(idx)}
                   className="flex size-7 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white/40 opacity-75 transition hover:opacity-100 dark:border-white/12 dark:bg-white/8"
                 >
@@ -188,7 +187,7 @@ export function MotionsEditor({
                 </button>
                 <button
                   type="button"
-                  title="Usun ten ruch"
+                  title={t.deleteMotion}
                   disabled={motions.length <= 1}
                   onClick={() => deleteMotion(idx)}
                   className="flex size-7 cursor-pointer items-center justify-center rounded-full border border-red-500/30 bg-red-500/10 text-red-500 opacity-80 transition hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 dark:text-red-400"

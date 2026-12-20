@@ -127,43 +127,45 @@
 
   const I18N = {
     en: {
-      nav_stages: 'Pipeline',
+      nav_stages: 'Steps',
+      nav_examples: 'Examples',
       nav_install: 'GPU Setup',
       nav_licenses: 'Licenses',
-      nav_support: 'Sponsors',
+      nav_support: 'Community',
       hero_title: 'Text to rigged 3D avatars, locally.',
-      hero_lead: 'Ten open stages turn one prompt into a textured, animated game character on your GPU.',
+      hero_lead: 'Ten open stages turn one prompt into an animated game character.',
       cta_install: 'Install locally',
       cta_github: 'View repository',
       btn_pause: 'Pause motion',
       btn_play: 'Play motion',
       stat_unit: 'local stages',
-      stat_title: 'Zero cloud lock-in, full flow control.',
-      stat_body: 'Avatar Anything holds only the orchestration flow under Apache 2.0. External engines and model weights install separately on your hardware under their own licenses.',
-      stages_title: 'One prompt through ten verified stages.',
-      stages_lead: 'Measured on Rycerz_Knight across dual RTX 3090 GPUs. Select any stage to inspect the actual output.',
-      studio_title: 'Drive it visually or from any AI agent.',
-      studio_lead: 'Live Three.js viewport, Blender 4.2 roundtrip, and 16 MCP tools shared in real time over localhost.',
-      install_title: 'Match the pipeline to your GPU.',
-      install_lead: 'Select your VRAM tier and license track. The installer auto-detects NVIDIA cards and configures every flag.',
+      stat_title: 'Flow-only repo, zero cloud lock-in.',
+      stat_body: 'Avatar-Anything ships the Apache 2.0 orchestration flow only. External engines and models install separately.',
+      stages_title: 'Step-by-step from prompt to game mesh.',
+      stages_lead: 'Measured on dual RTX 3090 GPUs. Click any stage to inspect real output.',
+      studio_title: 'Built inside Avatar-Anything Studio.',
+      studio_lead: 'Liquid Glass UI in 7 languages, Blender 4.2 roundtrip, and 16 MCP tools.',
+      install_title: 'One card or two, configured automatically.',
+      install_lead: 'Pick your GPU memory and license track. Minimum 8 GB VRAM, 16 GB RAM.',
       track_comm: 'Commercial-Safe (Apache-2.0 / MIT)',
       track_res: 'Full Research (Non-Commercial)',
       btn_copy: 'Copy command',
       lic_title: 'Clear ownership for every layer.',
-      lic_lead: 'You keep Apache 2.0 rights to the flow while external tools and weights stay under their original licenses.',
-      support_title: 'Back local open-source 3D tooling.',
-      support_lead: 'Support maintenance via Stripe Buy Me a Coffee or claim a founding sponsor slot in sponsors.json.',
-      btn_coffee: 'Buy Me a Coffee ($5)',
+      lic_lead: 'Apache 2.0 flow only; external tools keep their licenses.',
+      support_title: 'Open to community and sponsors.',
+      support_lead: 'Contribute GPU profiles or back development via Stripe and GitHub Sponsors.',
+      btn_coffee: 'Buy Coffee ($5)',
       btn_gh_sponsor: 'GitHub Sponsors',
-      btn_sponsor_slot: 'Become a Sponsor',
-      roster_title: 'Sponsors and Studio Backers',
-      footer_statement: 'One local flow, every model on its own license.',
+      btn_contribute: 'Contribute PR',
+      roster_title: 'Sponsors',
+      footer_statement: 'One local flow, built with the community.',
     },
     zh: {
-      nav_stages: '管线流程',
+      nav_stages: '管线步骤',
+      nav_examples: '实测案例',
       nav_install: '显卡安装',
       nav_licenses: '开源许可',
-      nav_support: '赞助支持',
+      nav_support: '社区赞助',
       hero_title: '本地 GPU 一键生成可动画 3D 角色。',
       hero_lead: '十个开源阶段，在本地将一句话提示词转化为带 2K PBR 材质与骨骼动画的游戏角色。',
       cta_install: '本地安装',
@@ -188,15 +190,16 @@
       support_lead: '通过 Stripe 请喝杯咖啡，或在 sponsors.json 中认领创始赞助席位。',
       btn_coffee: '请喝杯咖啡 ($5)',
       btn_gh_sponsor: 'GitHub Sponsors',
-      btn_sponsor_slot: '成为赞助商',
+      btn_contribute: '提交 PR 参与共建',
       roster_title: '赞助商与工作室支持者',
       footer_statement: '一套本地编排流，每个模型遵循各自许可。',
     },
     pl: {
-      nav_stages: 'Etapy',
+      nav_stages: 'Krok po kroku',
+      nav_examples: 'Przykłady',
       nav_install: 'Instalacja GPU',
       nav_licenses: 'Licencje',
-      nav_support: 'Sponsorzy',
+      nav_support: 'Społeczność',
       hero_title: 'Od tekstu do animowanej postaci 3D lokalnie.',
       hero_lead: 'Dziesięć otwartych etapów zamienia jeden opis w oteksturowaną, zriggowaną postać 3D na Twoim GPU.',
       cta_install: 'Zainstaluj lokalnie',
@@ -221,15 +224,16 @@
       support_lead: 'Postaw kawę przez Stripe albo dodaj swoje logo jako sponsor w pliku sponsors.json.',
       btn_coffee: 'Postaw kawę ($5)',
       btn_gh_sponsor: 'GitHub Sponsors',
-      btn_sponsor_slot: 'Zostań sponsorem',
+      btn_contribute: 'Wyślij PR / Rozwijaj',
       roster_title: 'Sponsorzy i Partnerzy',
       footer_statement: 'Jeden lokalny flow, każdy model na własnej licencji.',
     },
     de: {
-      nav_stages: 'Pipeline',
+      nav_stages: 'Schritte',
+      nav_examples: 'Beispiele',
       nav_install: 'GPU-Setup',
       nav_licenses: 'Lizenzen',
-      nav_support: 'Sponsoren',
+      nav_support: 'Community',
       hero_title: 'Vom Text zum animierten 3D-Avatar, lokal.',
       hero_lead: 'Zehn offene Stufen verwandeln einen Prompt auf deiner GPU in einen texturierten, geriggten Spielcharakter.',
       cta_install: 'Lokal installieren',
@@ -254,15 +258,16 @@
       support_lead: 'Spende per Stripe Buy Me a Coffee oder sichere dir einen Sponsorenplatz in sponsors.json.',
       btn_coffee: 'Kaffee ausgeben ($5)',
       btn_gh_sponsor: 'GitHub Sponsors',
-      btn_sponsor_slot: 'Sponsor werden',
+      btn_contribute: 'PR beitragen',
       roster_title: 'Sponsoren und Partner',
       footer_statement: 'Ein lokaler Flow, jedes Modell unter eigener Lizenz.',
     },
     fr: {
-      nav_stages: 'Pipeline',
+      nav_stages: 'Étapes',
+      nav_examples: 'Exemples',
       nav_install: 'Config GPU',
       nav_licenses: 'Licences',
-      nav_support: 'Sponsors',
+      nav_support: 'Communauté',
       hero_title: 'Du texte au personnage 3D animé, en local.',
       hero_lead: 'Dix étapes ouvertes transforment un prompt en personnage de jeu texturé et riggé sur votre GPU.',
       cta_install: 'Installer en local',
@@ -287,15 +292,16 @@
       support_lead: 'Offrez un café via Stripe ou réservez un emplacement sponsor dans sponsors.json.',
       btn_coffee: 'Offrir un café (5 $)',
       btn_gh_sponsor: 'GitHub Sponsors',
-      btn_sponsor_slot: 'Devenir sponsor',
+      btn_contribute: 'Contribuer (PR)',
       roster_title: 'Sponsors et partenaires',
       footer_statement: 'Un flux local, chaque modèle sous sa propre licence.',
     },
     pt: {
-      nav_stages: 'Pipeline',
+      nav_stages: 'Etapas',
+      nav_examples: 'Exemplos',
       nav_install: 'Setup GPU',
       nav_licenses: 'Licenças',
-      nav_support: 'Patrocinadores',
+      nav_support: 'Comunidade',
       hero_title: 'Do texto ao avatar 3D animado, localmente.',
       hero_lead: 'Dez etapas abertas transformam um prompt em personagem texturizado e animado na sua própria GPU.',
       cta_install: 'Instalar localmente',
@@ -320,15 +326,16 @@
       support_lead: 'Contribua via Stripe Buy Me a Coffee ou garanta uma vaga de patrocinador em sponsors.json.',
       btn_coffee: 'Pagar um café ($5)',
       btn_gh_sponsor: 'GitHub Sponsors',
-      btn_sponsor_slot: 'Ser patrocinador',
+      btn_contribute: 'Contribuir (PR)',
       roster_title: 'Patrocinadores e estúdios',
       footer_statement: 'Um fluxo local, cada modelo sob sua própria licença.',
     },
     hi: {
-      nav_stages: 'पाइपलाइन',
+      nav_stages: 'चरण',
+      nav_examples: 'उदाहरण',
       nav_install: 'GPU सेटअप',
       nav_licenses: 'लाइसेंस',
-      nav_support: 'स्पॉन्सर',
+      nav_support: 'समुदाय',
       hero_title: 'टेक्स्ट से एनिमेटेड 3D अवतार, पूरी तरह लोकल।',
       hero_lead: 'दस ओपन चरण एक टेक्स्ट प्रॉम्प्ट को आपके GPU पर टेक्सचर्ड और एनिमेटेड गेम कैरेक्टर में बदलते हैं।',
       cta_install: 'लोकल इंस्टॉल करें',
@@ -353,14 +360,34 @@
       support_lead: 'Stripe Buy Me a Coffee से सहयोग करें या sponsors.json में स्पॉन्सर स्लॉट लें।',
       btn_coffee: 'कॉफी सपोर्ट ($5)',
       btn_gh_sponsor: 'GitHub Sponsors',
-      btn_sponsor_slot: 'स्पॉन्सर बनें',
+      btn_contribute: 'योगदान करें (PR)',
       roster_title: 'स्पॉन्सर और समर्थक',
       footer_statement: 'एक लोकल फ्लो, हर मॉडल अपने मूल लाइसेंस पर।',
     },
   };
 
+  // Auto-detect browser language + manual override
+  function detectSiteLang() {
+    try {
+      const saved = localStorage.getItem('avatar_anything_site_lang');
+      if (saved && saved in I18N) return saved;
+    } catch {}
+    const list = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    for (const raw of list) {
+      const lc = raw.toLowerCase();
+      if (lc.startsWith('zh')) return 'zh';
+      if (lc.startsWith('pl')) return 'pl';
+      if (lc.startsWith('de')) return 'de';
+      if (lc.startsWith('fr')) return 'fr';
+      if (lc.startsWith('pt')) return 'pt';
+      if (lc.startsWith('hi')) return 'hi';
+      if (lc.startsWith('en')) return 'en';
+    }
+    return 'en';
+  }
+
   // State
-  let currentLang = 'en';
+  let currentLang = detectSiteLang();
   let animPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let currentHeroAnimated = true;
   let selectedGpu = 'single_16gb';
@@ -550,20 +577,29 @@
 
   // Language switcher
   const langSelect = document.getElementById('lang-switcher');
+  function applyLanguage(code) {
+    currentLang = code in I18N ? code : 'en';
+    document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : currentLang;
+    if (langSelect) langSelect.value = currentLang;
+    const dict = I18N[currentLang];
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (key && dict[key]) el.textContent = dict[key];
+    });
+    applyHeroAnimState();
+  }
+
   if (langSelect) {
     langSelect.addEventListener('change', () => {
-      currentLang = langSelect.value in I18N ? langSelect.value : 'en';
-      document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : currentLang;
-      const dict = I18N[currentLang];
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const key = el.getAttribute('data-i18n');
-        if (key && dict[key]) el.textContent = dict[key];
-      });
-      applyHeroAnimState();
+      const next = langSelect.value in I18N ? langSelect.value : 'en';
+      try {
+        localStorage.setItem('avatar_anything_site_lang', next);
+      } catch {}
+      applyLanguage(next);
     });
   }
 
-  applyHeroAnimState();
+  applyLanguage(currentLang);
   renderGpuSelection();
   loadSponsors();
 })();

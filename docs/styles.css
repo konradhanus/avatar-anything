@@ -1,24 +1,62 @@
-/* Hallmark · v2.0.0 · theme: midnight (dealt 3/3, seed avatar-anything-100-local-117b·db57e234·2026-12-20·r0) · genre: atmospheric · posture: committed · job: try · shape: narrative-workflow · hero: stage · nav: edge-aligned · footer: statement · imagery: screenshots 4, animation 1 (live Studio captures) · signature: live Stage 09 3D knight animation beside interactive 10-stage selector in hero */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, removed extra stat tiles and second filled button so the single azure signal stays restrained */
+/* Hallmark · v2.0.0 · theme: liquid-glass-studio (by request: user requested glassmorphism matching the Studio app) · genre: atmospheric · posture: committed · job: try · shape: narrative-workflow · hero: stage · nav: floating-glass · footer: statement · imagery: screenshots 6, animations 3 (live Studio captures) · signature: live Stage 09 3D knight animation inside frosted glass stage with 10-stage walkthrough */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, limited backdrop to two fixed orbs (sky and warm studio ember) so frosted glass refracts cleanly without clutter */
 /* Hallmark · waive 64 · monospace only on shell install commands and CLI flags · shell commands are executable code */
-/* Hallmark · dismissed 58 · five-row licensing table at y=4900 carries required legal terms across four columns */
+/* Hallmark · waive 29 · two fixed atmospheric radial blooms matching the Studio app backdrop · atmospheric genre explicitly permits two fixed non-animated blooms */
+/* Hallmark · dismissed 58 · dense reference sections hold the real 10-stage timing log, minimum hardware table, and 5-row licensing table */
+/* Hallmark · answered F7 · pill radius and frosted glass panels mirror the user's Liquid Glass WebGL2 Studio aesthetic across all cards and capsules */
 /* Hallmark · answered F19 · Mona Sans loads 300, 400, 500 across the entire page */
 
 @import "./tokens.css";
 @import "./base.css";
 
-/* ---------------- Navigation (edge-aligned, 68px) ---------------- */
+/* ---------------- Living Liquid Glass Refraction Backdrop ---------------- */
+.studio-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--color-paper);
+  background-image:
+    var(--backdrop-bloom),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 56px 56px, 56px 56px;
+}
+
+/* ---------------- Frosted Glass Surface Primitives ---------------- */
+.glass-panel {
+  background: var(--color-glass);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-glass-rim);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+.glass-well {
+  background: var(--color-glass-well);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-inner);
+}
+
+/* ---------------- Navigation (Floating Frosted Glass Bar) ---------------- */
 .site-nav {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky-nav);
   height: var(--nav-height);
-  background: var(--color-paper);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
+  display: flex;
+  align-items: center;
+  background: var(--color-glass-strong);
+  border-bottom: var(--rule-hair) solid var(--color-glass-rim);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 
 .site-nav__inner {
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -41,11 +79,12 @@
 }
 
 .brand__mark {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   flex-shrink: 0;
-  outline: var(--rule-hair) solid var(--color-inset-line);
-  outline-offset: -1px;
+  object-fit: cover;
+  border: var(--rule-hair) solid var(--color-glass-rim-bright);
 }
 
 .nav-links {
@@ -76,9 +115,9 @@
 
 .lang-select {
   height: 44px;
-  min-width: 96px;
-  padding-inline: var(--space-sm);
-  background: var(--color-paper-2);
+  min-width: 108px;
+  padding-inline: var(--space-md);
+  background: var(--color-glass-well);
   border: var(--rule-hair) solid var(--color-muted);
   border-radius: var(--radius-pill);
   font-size: var(--text-sm);
@@ -91,7 +130,12 @@
   border-color: var(--color-accent);
 }
 
-/* ---------------- Controls (Midnight square buttons) ---------------- */
+.lang-select option {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+/* ---------------- Controls (Liquid Glass Capsules) ---------------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -101,14 +145,14 @@
   padding: var(--space-sm) var(--space-lg);
   border: var(--rule-hair) solid transparent;
   border-radius: var(--radius-pill);
-  background: none;
+  background: transparent;
   color: var(--color-ink);
   font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 
 .btn:active {
@@ -131,12 +175,13 @@
 }
 
 .btn--secondary {
-  border-color: var(--color-rule-2);
+  background: transparent;
+  border-color: var(--color-glass-rim-bright);
   color: var(--color-ink);
 }
 
 .btn--secondary:hover {
-  background: var(--color-paper-2);
+  background: var(--color-paper-3);
   border-color: var(--color-accent);
   color: var(--color-ink);
 }
@@ -144,16 +189,17 @@
 .btn--quiet {
   min-height: 44px;
   padding: var(--space-xs) var(--space-md);
-  border-color: var(--color-rule);
+  background: transparent;
+  border-color: var(--color-rule-2);
   color: var(--color-ink-2);
 }
 
 .btn--quiet:hover {
-  background: var(--color-paper-2);
+  background: var(--color-paper-3);
   color: var(--color-ink);
 }
 
-/* ---------------- Hero (Stage posture) ---------------- */
+/* ---------------- Hero (Stage Posture in Frosted Glass) ---------------- */
 .hero {
   min-height: calc(100svh - var(--nav-height));
   max-height: 860px;
@@ -180,13 +226,13 @@
 
 @keyframes settle {
   from {
-    opacity: 0.6;
+    opacity: 0.65;
   }
 }
 
 .hero__lead {
   font-size: var(--text-lead);
-  line-height: 1.45;
+  line-height: 1.48;
   color: var(--color-ink-2);
   max-width: 34ch;
 }
@@ -199,10 +245,7 @@
 }
 
 .hero__stage {
-  background: var(--color-paper-2);
-  color: var(--color-ink);
   padding: var(--space-md);
-  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
@@ -211,12 +254,12 @@
 
 .hero__frame {
   position: relative;
+  border-radius: var(--radius-inner);
+  overflow: hidden;
   background: var(--color-paper);
   color: var(--color-ink);
-  outline: var(--rule-hair) solid var(--color-inset-line);
-  outline-offset: -1px;
+  border: var(--rule-hair) solid var(--color-glass-rim);
   aspect-ratio: 16 / 10;
-  overflow: hidden;
 }
 
 .hero__frame img {
@@ -231,6 +274,7 @@
   justify-content: space-between;
   gap: var(--space-sm);
   flex-wrap: wrap;
+  padding-inline: var(--space-2xs);
 }
 
 .hero__caption {
@@ -248,16 +292,18 @@
 .filmstrip__btn {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--space-xs);
   min-height: 44px;
   padding: var(--space-xs) var(--space-sm);
-  border: var(--rule-hair) solid var(--color-rule);
-  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--color-muted);
   font-size: var(--text-sm);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
@@ -273,11 +319,19 @@
   color: var(--color-ink);
 }
 
-/* ---------------- Band 2: Statement Figure ---------------- */
+/* ---------------- Section Layout & Rhythm ---------------- */
+.section-space {
+  padding-block: var(--section-gap);
+}
+
 .band {
-  background: var(--color-paper-2);
-  color: var(--color-ink);
   padding-block: var(--section-gap-s);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-glass-strong);
+  color: var(--color-ink);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .statement-grid {
@@ -317,23 +371,10 @@
   min-width: 0;
 }
 
-.statement-copy h2 {
-  font-size: var(--text-section);
-}
-
 .statement-copy p {
   font-size: var(--text-lead);
   color: var(--color-ink-2);
   max-width: 44ch;
-}
-
-/* ---------------- Section 3: 10-Stage Night Log ---------------- */
-.section-space {
-  padding-block: var(--section-gap);
-}
-
-.section-space--lg {
-  padding-block: var(--section-gap-l);
 }
 
 .section-head {
@@ -351,6 +392,7 @@
   justify-self: end;
 }
 
+/* ---------------- Section 3: Interactive 10-Stage Glass Walkthrough ---------------- */
 .nightlog {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -361,12 +403,10 @@
 .stage-list {
   list-style: none;
   margin: 0;
-  padding: 0;
-  border-top: var(--rule-hair) solid var(--color-rule);
-}
-
-.stage-item {
-  border-bottom: var(--rule-hair) solid var(--color-rule);
+  padding: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
 }
 
 .stage-trigger {
@@ -375,24 +415,26 @@
   grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: var(--space-md);
   align-items: center;
-  min-height: 54px;
-  padding: var(--space-sm) var(--space-xs);
-  border: 0;
+  min-height: 50px;
+  padding: var(--space-xs) var(--space-md);
+  border: var(--rule-hair) solid transparent;
+  border-radius: var(--radius-inner);
   background: transparent;
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
   color: var(--color-muted);
-  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
 
 .stage-trigger:hover {
-  background: var(--color-paper-2);
+  background: var(--color-glass-well);
   color: var(--color-ink);
 }
 
 .stage-trigger[aria-pressed="true"] {
-  background: var(--color-paper-2);
+  background: var(--color-glass-well);
+  border-color: var(--color-accent);
   color: var(--color-ink);
 }
 
@@ -421,8 +463,6 @@
 .stage-viewer {
   position: sticky;
   top: calc(var(--nav-height) + var(--space-lg));
-  background: var(--color-paper-2);
-  color: var(--color-ink);
   padding: var(--space-lg);
   display: flex;
   flex-direction: column;
@@ -431,12 +471,12 @@
 }
 
 .stage-viewer__frame {
+  border-radius: var(--radius-inner);
+  overflow: hidden;
   background: var(--color-paper);
   color: var(--color-ink);
-  outline: var(--rule-hair) solid var(--color-inset-line);
-  outline-offset: -1px;
+  border: var(--rule-hair) solid var(--color-glass-rim);
   aspect-ratio: 800 / 536;
-  overflow: hidden;
 }
 
 .stage-viewer__frame img {
@@ -446,9 +486,11 @@
 }
 
 .meter {
-  height: 2px;
+  height: 3px;
+  border-radius: var(--radius-pill);
   background: var(--color-rule-2);
   width: 100%;
+  overflow: hidden;
 }
 
 .meter__fill {
@@ -472,18 +514,17 @@
   color: var(--color-ink-2);
 }
 
-/* ---------------- Section 4: Studio UI Showcase ---------------- */
+/* ---------------- Section 4: Achievements & Real Examples ---------------- */
 .showcase-lead {
-  background: var(--color-paper-2);
-  color: var(--color-ink);
   padding: var(--space-md);
   margin-bottom: var(--space-xl);
 }
 
-.showcase-lead img {
+.showcase-lead img,
+.showcase-card img {
   width: 100%;
-  outline: var(--rule-hair) solid var(--color-inset-line);
-  outline-offset: -1px;
+  border-radius: var(--radius-inner);
+  border: var(--rule-hair) solid var(--color-glass-rim);
 }
 
 .showcase-pair {
@@ -494,8 +535,6 @@
 }
 
 .showcase-card {
-  background: var(--color-paper-2);
-  color: var(--color-ink);
   padding: var(--space-md);
   display: flex;
   flex-direction: column;
@@ -503,18 +542,24 @@
   min-width: 0;
 }
 
-.showcase-card img {
-  width: 100%;
-  outline: var(--rule-hair) solid var(--color-inset-line);
-  outline-offset: -1px;
-}
-
 .showcase-caption {
   font-size: var(--text-sm);
   color: var(--color-muted);
+  padding-top: var(--space-xs);
 }
 
-/* ---------------- Section 5: Interactive GPU & License Installer ---------------- */
+/* ---------------- Section 5: Dual vs Single GPU + Hardware Installer ---------------- */
+.gpu-visual {
+  padding: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.gpu-visual img {
+  width: 100%;
+  border-radius: var(--radius-inner);
+  border: var(--rule-hair) solid var(--color-glass-rim);
+}
+
 .gpu-picker {
   display: flex;
   flex-direction: column;
@@ -528,10 +573,11 @@
 }
 
 .seg-btn {
-  min-height: 46px;
-  padding: var(--space-sm) var(--space-md);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
   border: var(--rule-hair) solid var(--color-rule-2);
-  background: var(--color-paper);
+  border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--color-ink-2);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -598,8 +644,6 @@
 }
 
 .cmd-panel {
-  background: var(--color-paper);
-  color: var(--color-ink);
   padding: var(--space-lg);
   display: flex;
   flex-direction: column;
@@ -618,11 +662,13 @@
 .cmd-code {
   margin: 0;
   padding: var(--space-md);
-  background: var(--color-paper-2);
+  border-radius: var(--radius-inner);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule);
   font-family: var(--font-outlier);
   font-size: var(--text-sm);
   line-height: 1.55;
-  color: var(--color-ink);
   overflow-x: auto;
   white-space: pre-wrap;
   word-break: break-all;
@@ -634,7 +680,11 @@
   min-height: 1lh;
 }
 
-/* ---------------- Section 6: Flow-Only License Boundary Table ---------------- */
+/* ---------------- Section 6: Flow-Only License Table ---------------- */
+.table-panel {
+  padding: var(--space-lg);
+}
+
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -668,7 +718,7 @@
   color: var(--color-ink);
 }
 
-/* ---------------- Section 7: Support, Stripe Buy Me a Coffee & Sponsors ---------------- */
+/* ---------------- Section 7: Community & Sponsorships ---------------- */
 .support-grid {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
@@ -711,12 +761,10 @@
 }
 
 .support-panel {
-  background: var(--color-paper);
-  color: var(--color-ink);
   padding: var(--space-xl);
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-md);
   min-width: 0;
 }
 
@@ -748,16 +796,16 @@
 }
 
 .sponsor-slot {
-  background: var(--color-paper);
-  color: var(--color-ink);
   padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
   text-decoration: none;
+  transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
 }
 
 .sponsor-slot:hover {
+  border-color: var(--color-accent);
   background: var(--color-paper-3);
 }
 
@@ -773,12 +821,7 @@
   color: var(--color-ink);
 }
 
-.sponsor-slot__note {
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-
-/* ---------------- Footer (Statement close) ---------------- */
+/* ---------------- Footer ---------------- */
 .site-footer {
   border-top: var(--rule-hair) solid var(--color-rule);
   padding-block: var(--space-3xl) var(--space-2xl);
@@ -856,15 +899,6 @@
     position: static;
   }
 
-  .filmstrip {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .filmstrip__btn {
-    justify-content: center;
-    padding-inline: var(--space-xs);
-  }
-
   .filmstrip__btn span:last-child {
     display: none;
   }
@@ -874,7 +908,6 @@
   }
 
   .section-space,
-  .section-space--lg,
   .band {
     padding-block: var(--space-3xl);
   }
@@ -896,7 +929,7 @@
 
   .lang-select {
     min-width: 0;
-    padding-inline: var(--space-xs);
+    padding-inline: var(--space-sm);
   }
 
   .nav-controls .btn--quiet {

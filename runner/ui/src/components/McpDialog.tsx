@@ -10,6 +10,7 @@ import {
 } from './liquid-glass/glass-dialog'
 import { GlassButton } from './liquid-glass'
 import { toast } from './liquid-glass/glass-toast'
+import { useI18n } from '../i18n/translations'
 import type { McpInfo } from '../types'
 
 interface McpDialogProps {
@@ -38,15 +39,16 @@ const MCP_TOOL_NAMES = [
 ]
 
 export function McpDialog({ open, onOpenChange, mcpInfo }: McpDialogProps) {
+  const { t } = useI18n()
   const [copiedWhich, setCopiedWhich] = useState<'http' | 'stdio' | null>(null)
 
   const httpUrl = mcpInfo?.http_url || `${window.location.origin}/mcp`
   const pyExe = mcpInfo?.stdio_python || 'python'
   const scriptPath = mcpInfo?.stdio_script || './mcp/pipeline_mcp_server.py'
 
-  const httpJson = JSON.stringify({ mcpServers: { 'character-pipeline': { url: httpUrl } } }, null, 2)
+  const httpJson = JSON.stringify({ mcpServers: { 'avatar-anything': { url: httpUrl } } }, null, 2)
   const stdioJson = JSON.stringify(
-    { mcpServers: { 'character-pipeline': { command: pyExe, args: [scriptPath] } } },
+    { mcpServers: { 'avatar-anything': { command: pyExe, args: [scriptPath] } } },
     null,
     2,
   )
@@ -56,12 +58,12 @@ export function McpDialog({ open, onOpenChange, mcpInfo }: McpDialogProps) {
       await navigator.clipboard.writeText(text)
       setCopiedWhich(kind)
       toast.success({
-        title: 'Skopiowano konfiguracje MCP',
+        title: t.mcpCopiedToast,
         description: kind === 'http' ? `Streamable HTTP (${httpUrl})` : 'Stdio MCP bridge (auto-start Studio)',
       })
       setTimeout(() => setCopiedWhich(null), 1800)
     } catch {
-      window.prompt('Skopiuj konfiguracje MCP:', text)
+      window.prompt(t.mcpCopyJson + ':', text)
     }
   }
 
@@ -73,17 +75,15 @@ export function McpDialog({ open, onOpenChange, mcpInfo }: McpDialogProps) {
             <Sparkles className="size-5" />
           </div>
           <div>
-            <GlassDialogTitle>Wspolpraca z dowolnym AI (MCP Server)</GlassDialogTitle>
-            <GlassDialogDescription>
-              Antigravity, Claude Desktop, Cursor, Windsurf lub dowolny agent wspoldzieli to samo okno, projekty i obie karty RTX 3090 na zywo.
-            </GlassDialogDescription>
+            <GlassDialogTitle>{t.mcpTitle}</GlassDialogTitle>
+            <GlassDialogDescription>{t.mcpDesc}</GlassDialogDescription>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div className="flex flex-col gap-2 rounded-2xl border border-black/10 bg-black/5 p-3 dark:border-white/12 dark:bg-white/6">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold">1. Streamable HTTP</span>
+              <span className="text-xs font-semibold">{t.mcpHttpTitle}</span>
               <GlassButton
                 size="sm"
                 pull={false}
@@ -92,10 +92,10 @@ export function McpDialog({ open, onOpenChange, mcpInfo }: McpDialogProps) {
                 icon={copiedWhich === 'http' ? <Check /> : <Copy />}
                 onClick={() => copySnippet('http', httpJson)}
               >
-                {copiedWhich === 'http' ? 'Skopiowano' : 'Kopiuj JSON'}
+                {copiedWhich === 'http' ? t.mcpCopied : t.mcpCopyJson}
               </GlassButton>
             </div>
-            <p className="text-[11px] opacity-70">Antigravity, Cursor, Windsurf, Claude Code, VS Code</p>
+            <p className="text-[11px] opacity-70">{t.mcpHttpApps}</p>
             <pre className="font-mono-code overflow-x-auto rounded-xl bg-black/75 p-2.5 text-[11px] leading-relaxed text-sky-200">
               {httpJson}
             </pre>
@@ -103,17 +103,17 @@ export function McpDialog({ open, onOpenChange, mcpInfo }: McpDialogProps) {
 
           <div className="flex flex-col gap-2 rounded-2xl border border-black/10 bg-black/5 p-3 dark:border-white/12 dark:bg-white/6">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold">2. Stdio (auto-start)</span>
+              <span className="text-xs font-semibold">{t.mcpStdioTitle}</span>
               <GlassButton
                 size="sm"
                 pull={false}
                 icon={copiedWhich === 'stdio' ? <Check /> : <Copy />}
                 onClick={() => copySnippet('stdio', stdioJson)}
               >
-                {copiedWhich === 'stdio' ? 'Skopiowano' : 'Kopiuj JSON'}
+                {copiedWhich === 'stdio' ? t.mcpCopied : t.mcpCopyJson}
               </GlassButton>
             </div>
-            <p className="text-[11px] opacity-70">Claude Desktop, Cursor, Antigravity (juz zarejestrowano!)</p>
+            <p className="text-[11px] opacity-70">{t.mcpStdioApps}</p>
             <pre className="font-mono-code overflow-x-auto rounded-xl bg-black/75 p-2.5 text-[11px] leading-relaxed text-emerald-200">
               {stdioJson}
             </pre>
@@ -123,22 +123,24 @@ export function McpDialog({ open, onOpenChange, mcpInfo }: McpDialogProps) {
         <div className="rounded-2xl border border-black/10 bg-black/5 p-3 dark:border-white/12 dark:bg-white/6">
           <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold">
             <Cpu className="size-3.5 text-sky-400" />
-            <span>Dostepne narzedzia MCP ({MCP_TOOL_NAMES.length})</span>
+            <span>
+              {t.mcpToolsHeading} ({MCP_TOOL_NAMES.length})
+            </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {MCP_TOOL_NAMES.map((t) => (
+            {MCP_TOOL_NAMES.map((toolName) => (
               <span
-                key={t}
+                key={toolName}
                 className="font-mono-code rounded-full border border-black/10 bg-white/50 px-2.5 py-0.5 text-[10.5px] dark:border-white/12 dark:bg-white/8"
               >
-                {t}
+                {toolName}
               </span>
             ))}
           </div>
         </div>
 
         <GlassDialogFooter>
-          <GlassDialogClose variant="solid">Gotowe</GlassDialogClose>
+          <GlassDialogClose variant="solid">{t.mcpDone}</GlassDialogClose>
         </GlassDialogFooter>
       </GlassDialogContent>
     </GlassDialog>

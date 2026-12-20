@@ -3,31 +3,35 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Avatar Anything: Local AI 3D Character Production Pipeline</title>
-  <meta name="description" content="Open-source 10-stage local AI pipeline that turns one text prompt into a rigged, 2K PBR textured, animated game-ready 3D character on your own GPU." />
-  <meta property="og:title" content="Avatar Anything" />
-  <meta property="og:description" content="Turn one text prompt into a rigged, animated game-ready 3D character locally on your GPU." />
+  <title>Avatar-Anything: 3D Character Pipeline Studio</title>
+  <meta name="description" content="Open-source 10-stage local AI pipeline turning one prompt into a rigged, 2K PBR textured, animated game-ready 3D character on your GPU." />
+  <meta property="og:title" content="Avatar-Anything: 3D Character Pipeline Studio" />
+  <meta property="og:description" content="Ten open local stages turn one prompt into a rigged, 2K PBR textured, animated 3D character." />
   <meta property="og:image" content="https://konradhanus.github.io/avatar-anything/assets/banner.png" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="apple-touch-icon" href="./assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100,400;100,500;125,300&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <div class="studio-backdrop" aria-hidden="true"></div>
+
   <header class="site-nav">
     <div class="container site-nav__inner">
-      <a class="brand" href="#top" aria-label="Avatar Anything home">
-        <img class="brand__mark" src="./assets/logo.svg" width="28" height="28" alt="" />
-        <span>Avatar Anything</span>
+      <a class="brand" href="#top" aria-label="Avatar-Anything home">
+        <img class="brand__mark" src="./assets/logo.png" width="34" height="34" alt="" />
+        <span>Avatar-Anything</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary">
-        <a href="#stages" data-i18n="nav_stages">Pipeline</a>
+        <a href="#stages" data-i18n="nav_stages">Steps</a>
+        <a href="#examples" data-i18n="nav_examples">Examples</a>
         <a href="#install" data-i18n="nav_install">GPU Setup</a>
         <a href="#licenses" data-i18n="nav_licenses">Licenses</a>
-        <a href="#support" data-i18n="nav_support">Sponsors</a>
+        <a href="#support" data-i18n="nav_support">Community</a>
       </nav>
 
       <div class="nav-controls">
@@ -47,7 +51,7 @@
   </header>
 
   <main id="top">
-    <!-- 1. HERO (Stage posture) -->
+    <!-- 1. HERO (Liquid Glass Stage) -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero__grid">
         <div class="hero__copy">
@@ -59,14 +63,14 @@
           </div>
         </div>
 
-        <div class="hero__stage" data-kind="product">
+        <div class="glass-panel hero__stage" data-kind="product">
           <div class="hero__frame">
             <img
               id="hero-visual"
               src="./assets/knight-animation.webp"
               width="720"
               height="416"
-              alt="Live Stage 09 animated 3D knight turntable captured from Avatar Anything Studio"
+              alt="Live Stage 09 animated 3D knight captured from Avatar-Anything Studio"
               fetchpriority="high"
             />
           </div>
@@ -76,8 +80,8 @@
           </div>
           <div class="filmstrip" role="group" aria-label="Quick stage preview">
             <button type="button" class="filmstrip__btn" data-hero-src="./assets/stage-01.jpg" data-hero-cap="Stage 01 concept art: Qwen Image front T-pose (128.6 s)" aria-pressed="false"><span>01</span><span>Concept</span></button>
-            <button type="button" class="filmstrip__btn" data-hero-src="./assets/stage-04.jpg" data-hero-cap="Stage 04 high-poly sculpt: Direct3D-V3 1536 multiview (1,213 s)" aria-pressed="false"><span>04</span><span>Sculpt</span></button>
-            <button type="button" class="filmstrip__btn" data-hero-src="./assets/stage-05b.jpg" data-hero-cap="Stage 05b face-priority retopology: 10,000 target vertices (36.1 s)" aria-pressed="false"><span>05b</span><span>Retopo</span></button>
+            <button type="button" class="filmstrip__btn" data-hero-src="./assets/stage-04.jpg" data-hero-cap="Stage 04 sculpt: Direct3D-V3 1536 multiview (1213 s)" aria-pressed="false"><span>04</span><span>Sculpt</span></button>
+            <button type="button" class="filmstrip__btn" data-hero-src="./assets/stage-05b.jpg" data-hero-cap="Stage 05b face-priority retopology: 10,000 vertices (36.1 s)" aria-pressed="false"><span>05b</span><span>Retopo</span></button>
             <button type="button" class="filmstrip__btn" data-hero-src="./assets/stage-06.jpg" data-hero-cap="Stage 06 split-GPU 2K PBR texturing: UltraTex Albedo and MR (386.6 s)" aria-pressed="false"><span>06</span><span>PBR</span></button>
             <button type="button" class="filmstrip__btn" data-hero-src="./assets/knight-animation.webp" data-hero-cap="Stage 09 export: 19,980 triangles, 65 bones, 12 motion clips" aria-pressed="true"><span>09</span><span>Motion</span></button>
           </div>
@@ -85,7 +89,7 @@
       </div>
     </section>
 
-    <!-- 2. STATEMENT FIGURE BAND -->
+    <!-- 2. STATEMENT BAND -->
     <section class="band" aria-labelledby="stat-title">
       <div class="container statement-grid">
         <div class="fig-block">
@@ -93,35 +97,35 @@
           <span class="fig-unit" data-i18n="stat_unit">local stages</span>
         </div>
         <div class="statement-copy">
-          <h2 id="stat-title" data-i18n="stat_title">Zero cloud lock-in, full flow control.</h2>
-          <p data-i18n="stat_body">This repository ships the Apache 2.0 flow only. External tools and weights install separately.</p>
+          <h2 id="stat-title" data-i18n="stat_title">Flow-only repo, zero cloud lock-in.</h2>
+          <p data-i18n="stat_body">Avatar-Anything ships the Apache 2.0 orchestration flow only. External engines and models install separately.</p>
         </div>
       </div>
     </section>
 
-    <!-- 3. INTERACTIVE 10-STAGE NIGHT LOG -->
+    <!-- 3. INTERACTIVE STEP-BY-STEP WALKTHROUGH -->
     <section id="stages" class="section-space" aria-labelledby="stages-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="stages-title" data-i18n="stages_title">One prompt, ten verified stages.</h2>
-          <p class="section-head__lead" data-i18n="stages_lead">Measured on dual RTX 3090 GPUs. Select any stage to inspect its output.</p>
+          <h2 id="stages-title" data-i18n="stages_title">Step-by-step from prompt to game mesh.</h2>
+          <p class="section-head__lead" data-i18n="stages_lead">Measured on dual RTX 3090 GPUs. Click any stage to inspect real output.</p>
         </div>
 
         <div class="nightlog">
-          <ol class="stage-list" id="stage-list">
-            <li class="stage-item"><button type="button" class="stage-trigger" data-stage-idx="0" aria-pressed="false"><span class="stage-trigger__num">01</span><span class="stage-trigger__name">Concept</span><span class="stage-trigger__time">128.6 s</span></button></li>
-            <li class="stage-item"><button type="button" class="stage-trigger" data-stage-idx="1" aria-pressed="false"><span class="stage-trigger__num">02</span><span class="stage-trigger__name">Turnaround</span><span class="stage-trigger__time">890.0 s</span></button></li>
-            <li class="stage-item"><button type="button" class="stage-trigger" data-stage-idx="2" aria-pressed="false"><span class="stage-trigger__num">03</span><span class="stage-trigger__name">Coarse 3D</span><span class="stage-trigger__time">77.0 s</span></button></li>
-            <li class="stage-item"><button type="button" class="stage-trigger" data-stage-idx="3" aria-pressed="false"><span class="stage-trigger__num">04</span><span class="stage-trigger__name">Sculpt 1536</span><span class="stage-trigger__time">1213.0 s</span></button></li>
-            <li class="stage-item"><button type="button" class="stage-trigger" data-stage-idx="4" aria-pressed="false"><span class="stage-trigger__num">05</span><span class="stage-trigger__name">Watertight</span><span class="stage-trigger__time">70.9 s</span></button></li>
-            <li class="stage-item"><button type="button" class="stage-trigger" data-stage-idx="5" aria-pressed="false"><span class="stage-trigger__num">05b</span><span class="stage-trigger__name">Face Retopo</span><span class="stage-trigger__time">36.1 s</span></button></li>
-            <li class="stage-item"><button type="button" class="stage-trigger" data-stage-idx="6" aria-pressed="true"><span class="stage-trigger__num">06</span><span class="stage-trigger__name">2K PBR</span><span class="stage-trigger__time">386.6 s</span></button></li>
-            <li class="stage-item"><button type="button" class="stage-trigger" data-stage-idx="7" aria-pressed="false"><span class="stage-trigger__num">07</span><span class="stage-trigger__name">Auto-Rig</span><span class="stage-trigger__time">94.6 s</span></button></li>
-            <li class="stage-item"><button type="button" class="stage-trigger" data-stage-idx="8" aria-pressed="false"><span class="stage-trigger__num">08</span><span class="stage-trigger__name">Motion</span><span class="stage-trigger__time">293.5 s</span></button></li>
-            <li class="stage-item"><button type="button" class="stage-trigger" data-stage-idx="9" aria-pressed="false"><span class="stage-trigger__num">09</span><span class="stage-trigger__name">Game Export</span><span class="stage-trigger__time">34.1 s</span></button></li>
+          <ol class="glass-panel stage-list" id="stage-list">
+            <li><button type="button" class="stage-trigger" data-stage-idx="0" aria-pressed="false"><span class="stage-trigger__num">01</span><span class="stage-trigger__name">Concept</span><span class="stage-trigger__time">128.6 s</span></button></li>
+            <li><button type="button" class="stage-trigger" data-stage-idx="1" aria-pressed="false"><span class="stage-trigger__num">02</span><span class="stage-trigger__name">Turnaround</span><span class="stage-trigger__time">890.0 s</span></button></li>
+            <li><button type="button" class="stage-trigger" data-stage-idx="2" aria-pressed="false"><span class="stage-trigger__num">03</span><span class="stage-trigger__name">Coarse 3D</span><span class="stage-trigger__time">77.0 s</span></button></li>
+            <li><button type="button" class="stage-trigger" data-stage-idx="3" aria-pressed="false"><span class="stage-trigger__num">04</span><span class="stage-trigger__name">Sculpt 1536</span><span class="stage-trigger__time">1213.0 s</span></button></li>
+            <li><button type="button" class="stage-trigger" data-stage-idx="4" aria-pressed="false"><span class="stage-trigger__num">05</span><span class="stage-trigger__name">Watertight</span><span class="stage-trigger__time">70.9 s</span></button></li>
+            <li><button type="button" class="stage-trigger" data-stage-idx="5" aria-pressed="false"><span class="stage-trigger__num">05b</span><span class="stage-trigger__name">Face Retopo</span><span class="stage-trigger__time">36.1 s</span></button></li>
+            <li><button type="button" class="stage-trigger" data-stage-idx="6" aria-pressed="true"><span class="stage-trigger__num">06</span><span class="stage-trigger__name">2K PBR</span><span class="stage-trigger__time">386.6 s</span></button></li>
+            <li><button type="button" class="stage-trigger" data-stage-idx="7" aria-pressed="false"><span class="stage-trigger__num">07</span><span class="stage-trigger__name">Auto-Rig</span><span class="stage-trigger__time">94.6 s</span></button></li>
+            <li><button type="button" class="stage-trigger" data-stage-idx="8" aria-pressed="false"><span class="stage-trigger__num">08</span><span class="stage-trigger__name">Motion</span><span class="stage-trigger__time">293.5 s</span></button></li>
+            <li><button type="button" class="stage-trigger" data-stage-idx="9" aria-pressed="false"><span class="stage-trigger__num">09</span><span class="stage-trigger__name">Game Export</span><span class="stage-trigger__time">34.1 s</span></button></li>
           </ol>
 
-          <div class="stage-viewer" data-kind="product">
+          <div class="glass-panel stage-viewer" data-kind="product">
             <div class="stage-viewer__frame">
               <img id="stage-preview-img" src="./assets/stage-06.jpg" width="800" height="536" alt="Selected pipeline stage capture" loading="lazy" />
             </div>
@@ -132,45 +136,50 @@
               <h3 id="stage-preview-title">06 2K PBR Texturing</h3>
               <span class="hero__caption" id="stage-preview-tool">UltraTex + FLUX.2 Split-GPU (386.6 s)</span>
             </div>
-            <p class="stage-viewer__desc" id="stage-preview-desc">Generates Albedo on GPU 0 and Metallic/Roughness on GPU 1 simultaneously, then bakes 2K PBR in 7 s.</p>
+            <p class="stage-viewer__desc" id="stage-preview-desc">Albedo on GPU 0 and Metallic/Roughness on GPU 1 simultaneously, merged in 7 s.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. REAL STUDIO UI & MULTI-CHARACTER SHOWCASE -->
-    <section class="section-space" aria-labelledby="studio-title">
+    <!-- 4. REAL EXAMPLES BUILT WITH AVATAR-ANYTHING -->
+    <section id="examples" class="section-space" aria-labelledby="studio-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="studio-title" data-i18n="studio_title">Visual studio and 16 MCP tools.</h2>
-          <p class="section-head__lead" data-i18n="studio_lead">Live Three.js viewport and Blender roundtrip over localhost.</p>
+          <h2 id="studio-title" data-i18n="studio_title">Built inside Avatar-Anything Studio.</h2>
+          <p class="section-head__lead" data-i18n="studio_lead">Liquid Glass UI in 7 languages, Blender 4.2 roundtrip, and 16 MCP tools.</p>
         </div>
 
-        <figure class="showcase-lead" data-kind="product">
-          <img src="./assets/studio-export-animated.png" width="1480" height="920" alt="Avatar Anything Studio UI playing the exported knight attack animation with GLB, FBX, and BLEND downloads" loading="lazy" />
-          <figcaption class="showcase-caption" data-i18n="cap_studio">Stage 09 playback with Blender roundtrip and GLB, FBX, and BLEND exports.</figcaption>
+        <figure class="glass-panel showcase-lead" data-kind="product">
+          <img src="./assets/studio-header-dual-gpu.png" width="1480" height="920" alt="Avatar-Anything 3D Character Pipeline Studio showing Dual-GPU telemetry, 12 motion clips, and top-right language switcher" loading="lazy" />
+          <figcaption class="showcase-caption" data-i18n="cap_studio">Live Liquid Glass Studio header with Dual-GPU telemetry, 12-clip motion editor, and top-right language switcher.</figcaption>
         </figure>
 
         <div class="showcase-pair">
-          <figure class="showcase-card" data-kind="product">
-            <img src="./assets/characters-gallery.jpg" width="1328" height="956" alt="Four textured 2K PBR 3D characters generated locally in one batch queue" loading="lazy" />
-            <figcaption class="showcase-caption" data-i18n="cap_gallery">Four characters built in one local batch queue.</figcaption>
+          <figure class="glass-panel showcase-card" data-kind="product">
+            <img src="./assets/characters-gallery-6.jpg" width="1376" height="622" alt="Six textured 2K PBR 3D characters built locally in one batch queue" loading="lazy" />
+            <figcaption class="showcase-caption" data-i18n="cap_gallery">Six game characters built in one local batch queue.</figcaption>
           </figure>
-          <figure class="showcase-card" data-kind="product">
-            <img src="./assets/pipeline-stages.webp" width="720" height="482" alt="Animated sequence cycling through all ten stages of the knight pipeline" loading="lazy" />
-            <figcaption class="showcase-caption" data-i18n="cap_evolution">Ten stages from prompt to baked game mesh.</figcaption>
+          <figure class="glass-panel showcase-card" data-kind="product">
+            <img src="./assets/studio-export-animated.png" width="1480" height="920" alt="Stage 09 live attack animation playback with BLEND, FBX, and GLB export cards" loading="lazy" />
+            <figcaption class="showcase-caption" data-i18n="cap_evolution">Stage 09 skeletal playback with BLEND, FBX, and GLB exports.</figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <!-- 5. GPU HARDWARE SELECTOR & ONE-COMMAND INSTALL -->
+    <!-- 5. DUAL VS SINGLE GPU + GPU SELECTOR & LOCAL INSTALL -->
     <section id="install" class="band" aria-labelledby="install-title">
       <div class="container gpu-picker">
         <div class="section-head">
-          <h2 id="install-title" data-i18n="install_title">Match the pipeline to your GPU.</h2>
-          <p class="section-head__lead" data-i18n="install_lead">Pick your VRAM tier and license track; the installer sets every flag.</p>
+          <h2 id="install-title" data-i18n="install_title">One card or two, configured automatically.</h2>
+          <p class="section-head__lead" data-i18n="install_lead">Pick your GPU memory and license track. Minimum 8 GB VRAM, 16 GB RAM.</p>
         </div>
+
+        <figure class="glass-panel gpu-visual" data-kind="product">
+          <img src="./assets/dual-vs-single-gpu.webp" width="960" height="520" alt="Animated timeline comparing Dual-GPU parallel execution and Single-GPU sequential execution" loading="lazy" />
+          <figcaption class="showcase-caption" data-i18n="cap_dual">Dual-GPU splits turnaround, PBR, and motion across two cards; Single-GPU flushes VRAM between stages.</figcaption>
+        </figure>
 
         <div>
           <div class="segment-row" role="group" aria-label="GPU memory profile" id="gpu-buttons">
@@ -202,7 +211,7 @@
             </dl>
           </div>
 
-          <div class="cmd-panel">
+          <div class="glass-panel cmd-panel">
             <div class="cmd-tabs">
               <div class="segment-row" role="group" aria-label="Operating system">
                 <button type="button" class="seg-btn" data-os="win" aria-pressed="true">Windows</button>
@@ -212,7 +221,7 @@
             </div>
             <pre class="cmd-code" id="install-cmd">irm https://raw.githubusercontent.com/konradhanus/avatar-anything/main/install.ps1 | iex</pre>
             <pre class="cmd-code" id="profile-cmd">python installer/setup_avatar_anything.py --profile single_16gb --track commercial_safe</pre>
-            <p class="cmd-note" id="copy-status" aria-live="polite">External tools and model weights install separately.</p>
+            <p class="cmd-note" id="copy-status" aria-live="polite">External ComfyUI nodes and weights download separately.</p>
           </div>
         </div>
       </div>
@@ -226,59 +235,61 @@
           <p class="section-head__lead" data-i18n="lic_lead">Apache 2.0 flow only; external tools keep their licenses.</p>
         </div>
 
-        <div class="table-wrap">
-          <table class="license-table">
-            <thead>
-              <tr>
-                <th scope="col" data-i18n="th_layer">Layer</th>
-                <th scope="col" data-i18n="th_license">License</th>
-                <th scope="col" data-i18n="th_delivery">Source</th>
-                <th scope="col" data-i18n="th_commercial">Rules</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-label="Layer">Avatar Anything Flow and MCP</td>
-                <td data-label="License">Apache-2.0</td>
-                <td data-label="Source">In repo</td>
-                <td data-label="Rules">Commercial use permitted.</td>
-              </tr>
-              <tr>
-                <td data-label="Layer">Qwen 2512, Klein 4B, VecShape, Direct3D, SkinTokens</td>
-                <td data-label="License">Apache-2.0 / MIT</td>
-                <td data-label="Source">Separate</td>
-                <td data-label="Rules">Commercial and EU safe.</td>
-              </tr>
-              <tr>
-                <td data-label="Layer">ComfyUI and Blender 4.2</td>
-                <td data-label="License">GPL-3.0</td>
-                <td data-label="Source">Separate</td>
-                <td data-label="Rules">External API/CLI; outputs yours.</td>
-              </tr>
-              <tr>
-                <td data-label="Layer">FLUX.2 Klein 9B and Qwen 2.1</td>
-                <td data-label="License">Non-Commercial</td>
-                <td data-label="Source">Research</td>
-                <td data-label="Rules">Personal evaluation only.</td>
-              </tr>
-              <tr>
-                <td data-label="Layer">Tencent HY-Motion 1.0</td>
-                <td data-label="License">Community</td>
-                <td data-label="Source">Research</td>
-                <td data-label="Rules">Excluded in EU, UK, Korea.</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="glass-panel table-panel">
+          <div class="table-wrap">
+            <table class="license-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="th_layer">Layer</th>
+                  <th scope="col" data-i18n="th_license">License</th>
+                  <th scope="col" data-i18n="th_delivery">Source</th>
+                  <th scope="col" data-i18n="th_commercial">Rules</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="Layer">Avatar-Anything Flow and MCP</td>
+                  <td data-label="License">Apache-2.0</td>
+                  <td data-label="Source">In repo</td>
+                  <td data-label="Rules">Commercial use permitted.</td>
+                </tr>
+                <tr>
+                  <td data-label="Layer">Qwen 2512, Klein 4B, VecShape, Direct3D, SkinTokens</td>
+                  <td data-label="License">Apache-2.0 / MIT</td>
+                  <td data-label="Source">Separate</td>
+                  <td data-label="Rules">Commercial and EU safe.</td>
+                </tr>
+                <tr>
+                  <td data-label="Layer">ComfyUI and Blender 4.2</td>
+                  <td data-label="License">GPL-3.0</td>
+                  <td data-label="Source">Separate</td>
+                  <td data-label="Rules">External API/CLI; outputs yours.</td>
+                </tr>
+                <tr>
+                  <td data-label="Layer">FLUX.2 Klein 9B and Qwen 2.1</td>
+                  <td data-label="License">Non-Commercial</td>
+                  <td data-label="Source">Research</td>
+                  <td data-label="Rules">Personal evaluation only.</td>
+                </tr>
+                <tr>
+                  <td data-label="Layer">Tencent HY-Motion 1.0</td>
+                  <td data-label="License">Community</td>
+                  <td data-label="Source">Research</td>
+                  <td data-label="Rules">Excluded in EU, UK, Korea.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 7. STRIPE BUY ME A COFFEE & SPONSORS -->
+    <!-- 7. COMMUNITY & SPONSORSHIPS -->
     <section id="support" class="band" aria-labelledby="support-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="support-title" data-i18n="support_title">Back local 3D tooling.</h2>
-          <p class="section-head__lead" data-i18n="support_lead">Stripe Buy Me a Coffee or sponsor slots.</p>
+          <h2 id="support-title" data-i18n="support_title">Open to community and sponsors.</h2>
+          <p class="section-head__lead" data-i18n="support_lead">Contribute GPU profiles or back development via Stripe and GitHub Sponsors.</p>
         </div>
 
         <div class="support-grid">
@@ -307,19 +318,19 @@
             <div class="tier-row">
               <div>
                 <div class="tier-row__name">Platinum</div>
-                <div class="tier-row__perk">Engine support</div>
+                <div class="tier-row__perk">Engine bridge support</div>
               </div>
               <div class="tier-row__price">$499/mo</div>
             </div>
           </div>
 
-          <div class="support-panel">
-            <h3 data-i18n="support_box_title">Stripe and Sponsors</h3>
-            <p class="stage-viewer__desc" id="stripe-desc" data-i18n="support_box_desc">Stripe acct_1RKw6RR8hLbatFPj and sponsors.json.</p>
+          <div class="glass-panel support-panel">
+            <h3 data-i18n="support_box_title">Sponsor or Contribute</h3>
+            <p class="stage-viewer__desc" id="stripe-desc" data-i18n="support_box_desc">Open for pull requests, GPU benchmarks, translations, and sponsors via Stripe acct_1RKw6RR8hLbatFPj.</p>
             <div class="support-actions">
               <button type="button" class="btn btn--secondary" id="stripe-coffee-btn" data-i18n="btn_coffee">Buy Coffee ($5)</button>
               <a class="btn btn--secondary" id="gh-sponsor-btn" href="https://github.com/sponsors/konradhanus" target="_blank" rel="noopener" data-i18n="btn_gh_sponsor">GitHub Sponsors</a>
-              <a class="btn btn--quiet" href="https://github.com/konradhanus/avatar-anything/issues/new?title=Sponsor+Inquiry" target="_blank" rel="noopener" data-i18n="btn_sponsor_slot">Sponsor</a>
+              <a class="btn btn--quiet" href="https://github.com/konradhanus/avatar-anything/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" data-i18n="btn_contribute">Contribute PR</a>
             </div>
             <p class="support-status" id="stripe-status" aria-live="polite"></p>
           </div>
@@ -328,15 +339,15 @@
         <div class="sponsor-roster">
           <h3 data-i18n="roster_title">Sponsors</h3>
           <div class="sponsor-wall" id="sponsor-wall">
-            <a class="sponsor-slot" href="https://github.com/konradhanus/avatar-anything/blob/main/SPONSORS.md" target="_blank" rel="noopener">
+            <a class="glass-panel sponsor-slot" href="https://github.com/konradhanus/avatar-anything/blob/main/SPONSORS.md" target="_blank" rel="noopener">
               <span class="sponsor-slot__tier">Platinum</span>
               <span class="sponsor-slot__name">Open slot</span>
             </a>
-            <a class="sponsor-slot" href="https://github.com/konradhanus/avatar-anything/blob/main/SPONSORS.md" target="_blank" rel="noopener">
+            <a class="glass-panel sponsor-slot" href="https://github.com/konradhanus/avatar-anything/blob/main/SPONSORS.md" target="_blank" rel="noopener">
               <span class="sponsor-slot__tier">Gold</span>
               <span class="sponsor-slot__name">Open slot</span>
             </a>
-            <a class="sponsor-slot" href="https://github.com/konradhanus/avatar-anything/blob/main/SPONSORS.md" target="_blank" rel="noopener">
+            <a class="glass-panel sponsor-slot" href="https://github.com/konradhanus/avatar-anything/blob/main/SPONSORS.md" target="_blank" rel="noopener">
               <span class="sponsor-slot__tier">Silver</span>
               <span class="sponsor-slot__name">Open slot</span>
             </a>
@@ -348,13 +359,13 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p class="footer__statement" data-i18n="footer_statement">One local flow, separate licenses.</p>
+      <p class="footer__statement" data-i18n="footer_statement">One local flow, built with the community.</p>
       <div class="footer__row">
         <div class="footer__links">
           <a href="https://github.com/konradhanus/avatar-anything" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/konradhanus/avatar-anything/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a>
           <a href="https://github.com/konradhanus/avatar-anything/blob/main/THIRD_PARTY_LICENSES.md" target="_blank" rel="noopener">Licenses</a>
           <a href="https://github.com/konradhanus/avatar-anything/blob/main/mcp/CONNECT_ANY_AI.md" target="_blank" rel="noopener">MCP</a>
-          <a href="https://github.com/konradhanus/avatar-anything/blob/main/docs/MONETIZATION_AND_ECOSYSTEM.md" target="_blank" rel="noopener">Playbook</a>
           <a href="https://github.com/konradhanus/avatar-anything/blob/main/SPONSORS.md" target="_blank" rel="noopener">Sponsors</a>
         </div>
         <span class="footer__colophon">Apache-2.0, Konrad Hanus</span>

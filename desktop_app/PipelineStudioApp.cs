@@ -11,7 +11,7 @@ namespace CharacterPipelineStudio
 {
     static class Program
     {
-        private const string AppName = "Avatar Anything Studio";
+        private const string AppName = "Avatar-Anything - 3D Character Pipeline Studio";
         private static readonly string PipelineRoot = Environment.GetEnvironmentVariable("AVATAR_ANYTHING_ROOT") ?? Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", ".."));
         private const string StudioUrl = "http://127.0.0.1:8765/";
         private const string McpUrl = "http://127.0.0.1:8765/mcp";

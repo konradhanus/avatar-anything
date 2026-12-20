@@ -10,6 +10,7 @@ import {
   FastForward,
   FileBox,
   FolderPlus,
+  Globe,
   Layers,
   ListOrdered,
   Loader2,
@@ -44,6 +45,7 @@ import { GlassToaster, toast } from './components/liquid-glass/glass-toast'
 import { Checkbox } from './components/liquid-glass/controls/Checkbox'
 import { RangeSlider } from './components/liquid-glass/controls/RangeSlider'
 import { api } from './api'
+import { SUPPORTED_LANGUAGES, useI18n, type LangCode } from './i18n/translations'
 import { Viewport3D } from './components/Viewport3D'
 import { McpDialog } from './components/McpDialog'
 import { MotionsEditor } from './components/MotionsEditor'
@@ -101,17 +103,6 @@ const STUDIO_CARD_OPTICS: GlassOptics = {
   },
 }
 
-const STATUS_LABELS: Record<string, string> = {
-  pending: 'czeka',
-  queued: 'kolejka',
-  running: 'w trakcie',
-  waiting_approval: 'zatwierdz',
-  done: 'gotowy',
-  error: 'blad',
-  skipped: 'pominiety',
-  cancelled: 'przerwano',
-}
-
 function formatRunDate(ts?: number) {
   if (!ts) return ''
   try {
@@ -138,6 +129,22 @@ function badgeToneClass(status?: string) {
 }
 
 export default function App() {
+  const { lang, setLang, t, fmt } = useI18n()
+
+  const statusLabel = (s?: string) => {
+    switch (s) {
+      case 'pending': return t.statusPending
+      case 'queued': return t.statusQueued
+      case 'running': return t.statusRunning
+      case 'waiting_approval': return t.statusWaiting
+      case 'done': return t.statusDone
+      case 'error': return t.statusError
+      case 'skipped': return t.statusSkipped
+      case 'cancelled': return t.statusCancelled
+      default: return s || ''
+    }
+  }
+
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('lg_studio_theme')
@@ -726,7 +733,7 @@ export default function App() {
   return (
     <>
       <GlassStyles />
-      <GlassToaster side="bottom" align="end" title="Studio & AI" labels={{ less: 'Zwin', clear: 'Wyczysc' }} />
+      <GlassToaster side="bottom" align="end" title="Avatar-Anything" labels={{ less: t.toastLess, clear: t.toastClear }} />
       {/* Real DOM luminous orbs & architectural grid so dom-snapshot.ts refracts them through glass bezels */}
       <div className="lg-studio-backdrop" aria-hidden>
         <div className="lg-orb lg-orb-sky" />
@@ -741,29 +748,29 @@ export default function App() {
         <GlassCard tint={0.58} blur={12} optics={STUDIO_CARD_OPTICS} className="rounded-[26px]! px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 text-neutral-950 shadow-lg shadow-amber-500/25">
-                <Box className="size-5 stroke-[2.2]" />
-              </div>
+              <img
+                src="/static/logo.png"
+                alt="Avatar-Anything"
+                className="size-10 shrink-0 rounded-2xl object-cover shadow-lg ring-1 ring-white/20"
+              />
               <div>
                 <div className="flex items-center gap-2.5">
-                  <h1 className="text-[17px] font-bold tracking-tight">3D Character Pipeline Studio</h1>
+                  <h1 className="text-[17px] font-bold tracking-tight">{t.appTitle}</h1>
                   {dualGpuReady && (
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/50 bg-emerald-500/18 px-2.5 py-0.5 font-mono-code text-[10.5px] font-bold tracking-wide text-emerald-700 shadow-sm dark:bg-emerald-500/22 dark:text-emerald-300">
                       <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]" />
-                      DUAL-GPU 48GB
+                      DUAL-GPU
                     </span>
                   )}
                 </div>
-                <p className="text-xs opacity-65">
-                  Liquid Glass WebGL2 · 2&times; RTX 3090 · Qwen + Direct3D-V3 + UltraTex + SkinTokens + HY-Motion + MCP
-                </p>
+                <p className="text-xs opacity-65">{t.appSubtitle}</p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               {rs && (
                 <span className={`lg-pill ${rs.red > 0 ? 'lg-pill-err' : rs.yellow > 0 ? 'lg-pill-warn' : 'lg-pill-ok'}`}>
-                  Gotowosc {rs.green}/{rs.total}
+                  {t.readiness} {rs.green}/{rs.total}
                 </span>
               )}
 
@@ -805,11 +812,11 @@ export default function App() {
                   icon={<Zap />}
                   onClick={async () => {
                     await api.startComfy('all')
-                    toast.info({ title: 'Uruchamianie Dual-GPU', description: 'Startuje ComfyUI GPU0 (:8189) i GPU1 (:8190)...' })
+                    toast.info({ title: t.startingDualGpuTitle, description: t.startingDualGpuDesc })
                     setTimeout(refreshStatus, 3500)
                   }}
                 >
-                  Start Dual-GPU
+                  {t.startDualGpu}
                 </GlassButton>
               )}
 
@@ -820,7 +827,7 @@ export default function App() {
                   icon={<Box />}
                   onClick={async () => {
                     await api.startBlender()
-                    toast.info({ title: 'Uruchamianie Blendera 4.2' })
+                    toast.info({ title: t.startingBlenderTitle })
                     setTimeout(refreshStatus, 3000)
                   }}
                 >
@@ -829,15 +836,32 @@ export default function App() {
               )}
 
               <GlassTabs<ThemeMode>
-                aria-label="Motyw kolorystyczny"
+                aria-label="Theme"
                 size="sm"
                 value={theme}
                 onValueChange={setTheme}
                 options={[
-                  { value: 'dark', label: 'Dark', icon: <Moon /> },
-                  { value: 'light', label: 'Light', icon: <Sun /> },
+                  { value: 'dark', label: t.themeDark, icon: <Moon /> },
+                  { value: 'light', label: t.themeLight, icon: <Sun /> },
                 ]}
               />
+
+              {/* Top-Right Language Switcher (Auto-detected + Manual Override) */}
+              <label className="lg-pill relative h-8! cursor-pointer gap-1.5! px-2.5!" title={t.languageLabel}>
+                <Globe className="size-3.5 shrink-0 text-sky-500 dark:text-sky-400" />
+                <select
+                  aria-label={t.languageLabel}
+                  value={lang}
+                  onChange={(e) => setLang(e.target.value as LangCode)}
+                  className="cursor-pointer bg-transparent pr-1 text-[11.5px] font-semibold outline-none dark:text-white"
+                >
+                  {SUPPORTED_LANGUAGES.map((opt) => (
+                    <option key={opt.code} value={opt.code} className="bg-slate-900 text-white">
+                      {opt.nativeName}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           </div>
         </GlassCard>
@@ -858,11 +882,11 @@ export default function App() {
                   }`}
                 >
                   <ListOrdered className="size-3.5" />
-                  {batchQueue.paused ? 'KOLEJKA WSTRZYMANA' : 'KOLEJKA AUTO (1 PO 1)'}
+                  {batchQueue.paused ? t.queuePausedBadge : t.queueAutoBadge}
                 </span>
                 <span className="font-medium">
-                  Pozostalo w kolejce: <strong>{batchQueue.queued_count}</strong>
-                  {batchQueue.next_name ? ` · Nastepna jednostka: ${batchQueue.next_name}` : ''}
+                  {t.queueRemaining} <strong>{batchQueue.queued_count}</strong>
+                  {batchQueue.next_name ? ` · ${t.queueNextUnit} ${batchQueue.next_name}` : ''}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -875,11 +899,11 @@ export default function App() {
                     icon={<Play />}
                     onClick={async () => {
                       await api.queueResume()
-                      toast.success({ title: 'Wznowiono kolejke automatyczna' })
+                      toast.success({ title: t.queueResumedToast })
                       refreshStatus()
                     }}
                   >
-                    Wznow kolejke
+                    {t.queueResume}
                   </GlassButton>
                 ) : (
                   <GlassButton
@@ -888,11 +912,11 @@ export default function App() {
                     icon={<Pause />}
                     onClick={async () => {
                       await api.queuePause()
-                      toast.info({ title: 'Wstrzymano kolejke', description: 'Biezaca jednostka dokonczy sie i kolejka zatrzyma sie.' })
+                      toast.info({ title: t.queuePausedToast, description: t.queuePausedDesc })
                       refreshStatus()
                     }}
                   >
-                    Wstrzymaj po biezacej
+                    {t.queuePauseAfter}
                   </GlassButton>
                 )}
                 {batchQueue.queued_count > 0 && (
@@ -902,12 +926,12 @@ export default function App() {
                     icon={<X />}
                     onClick={async () => {
                       await api.queueClear()
-                      toast.warning({ title: 'Wyczyszczono oczekujace zadania z kolejki' })
+                      toast.warning({ title: t.queueClearedToast })
                       refreshStatus()
                       refreshRuns(false)
                     }}
                   >
-                    Wyczysc kolejke
+                    {t.queueClear}
                   </GlassButton>
                 )}
               </div>
@@ -931,7 +955,7 @@ export default function App() {
                 <span className="font-medium">{aiBannerMsg}</span>
               </div>
               <GlassButton size="sm" pull={false} icon={<X />} onClick={() => setAiBannerMsg(null)}>
-                Zamknij
+                {t.close}
               </GlassButton>
             </div>
           </GlassCard>
@@ -944,7 +968,7 @@ export default function App() {
               {/* Prompt textarea */}
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="lg-prompt" className="text-xs font-semibold opacity-75">
-                  Opis postaci (prompt)
+                  {t.promptLabel}
                 </label>
                 <textarea
                   ref={promptRef}
@@ -952,7 +976,7 @@ export default function App() {
                   rows={3}
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="np. medieval Polish winged hussar officer in leather brigandine and steel gorget, stylized realistic proportions, empty hands"
+                  placeholder={t.promptPlaceholder}
                   className="lg-well min-h-[84px] w-full resize-y rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-snug outline-none"
                 />
               </div>
@@ -960,13 +984,13 @@ export default function App() {
               {/* Liquid Glass Traveling-Lens Controls + Name + Sliders */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div className="flex min-w-0 flex-col gap-1.5">
-                  <span className="text-xs font-semibold opacity-75">Nazwa postaci</span>
+                  <span className="text-xs font-semibold opacity-75">{t.charNameLabel}</span>
                   <GlassInput
                     size="sm"
                     clearable={false}
                     value={charName}
                     onValueChange={(v) => setCharName(v)}
-                    placeholder="hussar_01"
+                    placeholder="knight_01"
                     className="w-full min-w-0 shrink"
                     inputClassName="min-w-0 w-full"
                   />
@@ -990,7 +1014,7 @@ export default function App() {
                       size="sm"
                       pull={false}
                       className="shrink-0"
-                      aria-label="Losuj seed"
+                      aria-label={t.randomSeedLabel}
                       icon={<Dices />}
                       onClick={() => setSeed(Math.floor(Math.random() * 999999) + 1)}
                     />
@@ -999,9 +1023,9 @@ export default function App() {
 
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-col gap-1">
-                    <span className="text-xs font-semibold opacity-75">Poza startowa (01–02)</span>
+                    <span className="text-xs font-semibold opacity-75">{t.poseLabel}</span>
                     <GlassTabs<PoseMode>
-                      aria-label="Poza startowa"
+                      aria-label={t.poseLabel}
                       size="sm"
                       value={poseMode}
                       onValueChange={setPoseMode}
@@ -1012,15 +1036,15 @@ export default function App() {
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="text-xs font-semibold opacity-75">Direct3D-V3 (etap 04)</span>
+                    <span className="text-xs font-semibold opacity-75">{t.d3dLabel}</span>
                     <GlassTabs<D3dQuality>
-                      aria-label="Jakosc Direct3D-V3"
+                      aria-label={t.d3dLabel}
                       size="sm"
                       value={d3dQuality}
                       onValueChange={setD3dQuality}
                       options={[
-                        { value: '1024', label: '1024 Szybki' },
-                        { value: '1536', label: '1536 Hero' },
+                        { value: '1024', label: t.d3dFast },
+                        { value: '1536', label: t.d3dHero },
                       ]}
                     />
                   </div>
@@ -1028,9 +1052,9 @@ export default function App() {
 
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-col gap-1">
-                    <span className="text-xs font-semibold opacity-75">Silnik retopologii (05b)</span>
+                    <span className="text-xs font-semibold opacity-75">{t.retopoLabel}</span>
                     <GlassTabs<RetopoMode>
-                      aria-label="Silnik retopologii"
+                      aria-label={t.retopoLabel}
                       size="sm"
                       value={retopoMode}
                       onValueChange={setRetopoMode}
@@ -1042,7 +1066,7 @@ export default function App() {
                   </div>
                   <div className="pt-0.5">
                     <RangeSlider
-                      label="Wierzcholki"
+                      label={t.verticesLabel}
                       size="sm"
                       theme={theme}
                       color="#3291FF"
@@ -1077,18 +1101,18 @@ export default function App() {
                     }
                   }}
                 >
-                  {startingRun ? 'Startuje...' : 'Uruchom pipeline'}
+                  {startingRun ? t.startingPipeline : t.startPipeline}
                 </GlassButton>
 
                 <GlassTabs<RunMode>
-                  aria-label="Tryb wykonania pipeline"
+                  aria-label={t.startPipeline}
                   size="sm"
                   className="w-full justify-center"
                   value={runMode}
                   onValueChange={handleChangeRunMode}
                   options={[
-                    { value: 'step', label: 'Krok po kroku' },
-                    { value: 'auto', label: 'Full-Auto' },
+                    { value: 'step', label: t.modeStep },
+                    { value: 'auto', label: t.modeAuto },
                   ]}
                 />
 
@@ -1101,10 +1125,10 @@ export default function App() {
                   icon={<Square />}
                   onClick={async () => {
                     await api.cancelRun(currentRun?.id || null)
-                    toast.warning({ title: 'Wyslano zadanie zatrzymania' })
+                    toast.warning({ title: t.stopSentToast })
                   }}
                 >
-                  Zatrzymaj ({activeRunIds.length}/{maxJobs} GPU)
+                  {t.stopGpu} ({activeRunIds.length}/{maxJobs} GPU)
                 </GlassButton>
               </div>
             </div>
@@ -1130,13 +1154,13 @@ export default function App() {
           <GlassCard tint={0.58} blur={12} optics={STUDIO_CARD_OPTICS} className="rounded-[26px]! p-3">
             <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold">Projekty</h2>
+                <h2 className="text-sm font-bold">{t.projectsTitle}</h2>
                 <span className="lg-pill h-6! px-2! text-[11px]!">{runs.length}</span>
               </div>
               <GlassButton
                 size="sm"
                 pull={false}
-                aria-label="Odswiez liste projektow"
+                aria-label={t.refreshProjects}
                 icon={<RefreshCw />}
                 onClick={() => refreshRuns(false)}
               />
@@ -1151,14 +1175,14 @@ export default function App() {
                 icon={<FolderPlus />}
                 onClick={() => startNewProjectDraft(null)}
               >
-                Nowy projekt (T-pose)
+                {t.newProjectBtn}
               </GlassButton>
             </div>
 
             <ul className="flex max-h-[700px] flex-col gap-2 overflow-y-auto pr-0.5">
               {runs.length === 0 && (
                 <li className="rounded-2xl border border-dashed border-black/15 p-4 text-center text-xs opacity-65 dark:border-white/15">
-                  Brak projektow. Kliknij &ldquo;Nowy projekt&rdquo; lub &ldquo;Uruchom pipeline&rdquo;.
+                  {t.noProjects}
                 </li>
               )}
               {runs.map((r) => {
@@ -1195,7 +1219,7 @@ export default function App() {
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-1 font-mono-code text-[10px]">
                           <span className="rounded-full border border-emerald-500/35 bg-emerald-500/12 px-1.5 py-0.5 text-emerald-600 dark:text-emerald-300">
-                            {r.pose_mode === 'a_pose_wide' ? 'A-pose' : r.pose_mode === 'creature_neutral' ? 'Zwierze' : 'T-pose'}
+                            {r.pose_mode === 'a_pose_wide' ? 'A-pose' : r.pose_mode === 'creature_neutral' ? t.poseAnimal : 'T-pose'}
                           </span>
                           <span className="rounded-full border border-black/10 bg-black/5 px-1.5 py-0.5 opacity-80 dark:border-white/12 dark:bg-white/8">
                             D3D {r.d3d_quality || '1536'}
@@ -1214,7 +1238,7 @@ export default function App() {
 
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <span className={`lg-pill h-5! px-2! text-[10.5px]! ${badgeToneClass(r.status)}`}>
-                        {STATUS_LABELS[r.status] || r.status}
+                        {statusLabel(r.status)}
                       </span>
                       <button
                         type="button"
@@ -1224,7 +1248,7 @@ export default function App() {
                         }}
                         className="cursor-pointer rounded-full border border-black/12 bg-white/50 px-2.5 py-0.5 text-[11px] font-medium transition hover:bg-white/80 dark:border-white/14 dark:bg-white/10 dark:hover:bg-white/20"
                       >
-                        Klonuj &rarr; T-pose
+                        {t.cloneToTpose}
                       </button>
                     </div>
                   </li>
@@ -1238,14 +1262,14 @@ export default function App() {
             <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-1.5">
                 <Layers className="size-4 text-sky-500 dark:text-sky-400" />
-                <h2 className="text-sm font-bold">Etapy pipeline</h2>
+                <h2 className="text-sm font-bold">{t.stagesTitle}</h2>
               </div>
-              <GlassButtonGroup size="sm" material="clear" aria-label="Zaznaczanie etapow">
+              <GlassButtonGroup size="sm" material="clear" aria-label={t.stagesTitle}>
                 <GlassButtonGroupItem onClick={() => setSelectedStages(new Set(stagesMeta.map((s) => s.id)))}>
-                  Wszystkie
+                  {t.selectAll}
                 </GlassButtonGroupItem>
                 <GlassButtonGroupSeparator />
-                <GlassButtonGroupItem onClick={() => setSelectedStages(new Set())}>Wyczysc</GlassButtonGroupItem>
+                <GlassButtonGroupItem onClick={() => setSelectedStages(new Set())}>{t.clearAll}</GlassButtonGroupItem>
               </GlassButtonGroup>
             </div>
 
@@ -1255,7 +1279,7 @@ export default function App() {
                 const status = st?.status || 'pending'
                 const arts = st?.artifacts || []
                 const prog = stageProgress[meta.id]
-                const rdy = readiness[meta.id] || { level: 'yellow', summary: 'Sprawdzam...' }
+                const rdy = readiness[meta.id] || { level: 'yellow', summary: t.checking }
                 const isSelected = selectedStageId === meta.id
                 const isChecked = selectedStages.has(meta.id)
                 const ledColor =
@@ -1336,7 +1360,7 @@ export default function App() {
                     </div>
 
                     <span className={`lg-pill h-5! px-2! text-[10px]! ${badgeToneClass(status)}`}>
-                      {status === 'running' && prog ? `${prog.percent}%` : STATUS_LABELS[status] || status}
+                      {status === 'running' && prog ? `${prog.percent}%` : statusLabel(status)}
                     </span>
                   </li>
                 )
@@ -1352,40 +1376,40 @@ export default function App() {
                 <div className="min-w-0">
                   <h2 className="truncate text-[15px] font-bold">
                     {compareMode
-                      ? 'Porownanie Split-Screen A / B'
+                      ? t.compareTitle
                       : selectedMeta
-                        ? `Etap ${selectedMeta.num}: ${selectedMeta.name} (${selectedMeta.tool})`
-                        : 'Podglad na zywo'}
+                        ? `${t.stagePrefix} ${selectedMeta.num}: ${selectedMeta.name} (${selectedMeta.tool})`
+                        : t.livePreview}
                   </h2>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <GlassButtonGroup size="sm" material="clear" aria-label="Narzedzia etapu">
+                  <GlassButtonGroup size="sm" material="clear" aria-label={t.stagesTitle}>
                     <GlassButtonGroupItem
                       disabled={allNavItems.length < 2}
                       className={compareMode ? 'text-sky-500 dark:text-sky-400' : ''}
                       onClick={toggleCompare}
                     >
-                      <Columns2 /> {compareMode ? 'Zamknij A/B' : 'Porownaj A/B'}
+                      <Columns2 /> {compareMode ? t.compareClose : t.compareOpen}
                     </GlassButtonGroupItem>
                     <GlassButtonGroupSeparator />
                     <GlassButtonGroupItem
                       disabled={!selectedStageId || isCurrentRunning || slotsFull}
                       onClick={() => handleRerunStage(selectedStageId, false, false)}
                     >
-                      <RotateCw /> Powtorz
+                      <RotateCw /> {t.rerun}
                     </GlassButtonGroupItem>
                     <GlassButtonGroupItem
                       disabled={!selectedStageId || isCurrentRunning || slotsFull}
                       onClick={() => handleRerunStage(selectedStageId, false, true)}
                     >
-                      <Dices /> Nowy seed
+                      <Dices /> {t.newSeed}
                     </GlassButtonGroupItem>
                     <GlassButtonGroupItem
                       disabled={!selectedStageId || isCurrentRunning || slotsFull}
                       onClick={() => handleRerunStage(selectedStageId, true, false)}
                     >
-                      <Play /> Od tego etapu
+                      <Play /> {t.fromThisStage}
                     </GlassButtonGroupItem>
                   </GlassButtonGroup>
 
@@ -1405,7 +1429,7 @@ export default function App() {
                       }
                     }}
                   >
-                    {approvingRun ? 'Dalej...' : 'Zatwierdz i dalej'}
+                    {approvingRun ? t.approving : t.approveNext}
                   </GlassButton>
 
                   <GlassButton
@@ -1415,13 +1439,13 @@ export default function App() {
                     icon={<FastForward />}
                     onClick={() => handleApprove(false)}
                   >
-                    Dokoncz auto
+                    {t.finishAuto}
                   </GlassButton>
 
                   {selectedArtifact && (
                     <a href={selectedArtifact.url} download={selectedArtifact.filename} className="no-underline">
                       <GlassButton size="sm" pull={false} icon={<Download />}>
-                        Pobierz
+                        {t.download}
                       </GlassButton>
                     </a>
                   )}
@@ -1433,26 +1457,26 @@ export default function App() {
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-xs">
                   <span className="font-medium">
                     {isCurrentWaiting && currentRun?.pending_stages?.length
-                      ? `Pauza po etapie ${currentRun.waiting_stage_id}: sprawdz wynik, popraw w Blenderze lub zatwierdz, aby przejsc do ${currentRun.pending_stages[0]}.`
-                      : `Etap ${selectedStageId}: otworz model w Blenderze, pobierz poprawke lub przejdz do kolejnego etapu.`}
+                      ? fmt(t.pauseBannerWait, { stage: currentRun.waiting_stage_id || '', next: currentRun.pending_stages[0] })
+                      : fmt(t.pauseBannerReady, { stage: selectedStageId })}
                   </span>
-                  <GlassButtonGroup size="sm" material="clear" aria-label="Narzedzia Blender i AI">
+                  <GlassButtonGroup size="sm" material="clear" aria-label="Blender & AI">
                     <GlassButtonGroupItem
                       disabled={!hasBlenderFile || blenderBusy !== null}
                       onClick={handleBlenderSend}
                     >
-                      <Send /> {blenderBusy === 'send' ? 'Otwieram...' : 'Otworz w Blenderze'}
+                      <Send /> {blenderBusy === 'send' ? t.openingBlender : t.openInBlender}
                     </GlassButtonGroupItem>
                     <GlassButtonGroupSeparator />
                     <GlassButtonGroupItem
                       disabled={blenderBusy !== null}
                       onClick={handleBlenderPull}
                     >
-                      <Upload /> {blenderBusy === 'pull' ? 'Pobieram...' : 'Pobierz z Blendera'}
+                      <Upload /> {blenderBusy === 'pull' ? t.pullingBlender : t.pullFromBlender}
                     </GlassButtonGroupItem>
                     <GlassButtonGroupSeparator />
                     <GlassButtonGroupItem onClick={handleCopyAiContext}>
-                      <Copy /> Kopiuj dla AI
+                      <Copy /> {t.copyForAi}
                     </GlassButtonGroupItem>
                   </GlassButtonGroup>
                 </div>
@@ -1540,15 +1564,15 @@ export default function App() {
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Terminal className="size-4 text-sky-500 dark:text-sky-400" />
-                  <h2 className="text-sm font-bold">Logi wykonania na zywo</h2>
+                  <h2 className="text-sm font-bold">{t.liveLogsTitle}</h2>
                 </div>
-                <span className="lg-pill h-6! px-2.5! text-[11px]!">{activeProgressText}</span>
+                <span className="lg-pill h-6! px-2.5! text-[11px]!">{activeProgressText === 'Bezczynny' ? t.idleStatus : activeProgressText}</span>
               </div>
               <pre
                 ref={logRef}
                 className="font-mono-code m-0 h-[190px] overflow-y-auto rounded-2xl border border-black/10 bg-black/80 p-3 text-[11.5px] leading-relaxed text-neutral-200 whitespace-pre-wrap break-words dark:border-white/10"
               >
-                {currentRun?.logs?.length ? currentRun.logs.join('\n') : 'Gotowy do pracy.'}
+                {currentRun?.logs?.length ? currentRun.logs.join('\n') : t.readyToWork}
               </pre>
             </GlassCard>
           </div>
