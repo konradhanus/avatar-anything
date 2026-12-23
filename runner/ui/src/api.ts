@@ -1,4 +1,4 @@
-import type { D3dQuality, MotionItem, PoseMode, RetopoMode, RunState, StatusResponse } from './types'
+import type { D3dQuality, MotionItem, PoseMode, ProjectFolder, RetopoMode, RunState, StatusResponse } from './types'
 
 async function reqJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init)
@@ -11,7 +11,44 @@ async function reqJson<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   status: () => reqJson<StatusResponse>('/api/status'),
-  listRuns: () => reqJson<{ runs: RunState[]; active_run_id: string | null; active_run_ids?: string[] }>('/api/runs'),
+  listRuns: () =>
+    reqJson<{
+      runs: RunState[]
+      folders?: ProjectFolder[]
+      folder_assignments?: Record<string, string>
+      active_run_id: string | null
+      active_run_ids?: string[]
+    }>('/api/runs'),
+  listFolders: () => reqJson<{ folders: ProjectFolder[]; assignments: Record<string, string> }>('/api/folders'),
+  createFolder: (name: string) =>
+    reqJson<{ status: string; folder: ProjectFolder; folders: ProjectFolder[]; assignments: Record<string, string> }>('/api/folders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    }),
+  renameFolder: (folderId: string, name: string) =>
+    reqJson<{ status: string; folder: ProjectFolder; folders: ProjectFolder[]; assignments: Record<string, string> }>(
+      `/api/folders/${encodeURIComponent(folderId)}`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      },
+    ),
+  deleteFolder: (folderId: string) =>
+    reqJson<{ status: string; deleted_id: string; unassigned_count: number; folders: ProjectFolder[]; assignments: Record<string, string> }>(
+      `/api/folders/${encodeURIComponent(folderId)}`,
+      { method: 'DELETE' },
+    ),
+  moveRunToFolder: (runId: string, folderId: string | null) =>
+    reqJson<{ status: string; run_id: string; folder_id: string | null; folders: ProjectFolder[]; assignments: Record<string, string> }>(
+      `/api/runs/${encodeURIComponent(runId)}/folder`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ folder_id: folderId }),
+      },
+    ),
   getRun: (runId: string) => reqJson<RunState>(`/api/runs/${encodeURIComponent(runId)}`),
   startComfy: (gpu: 'all' | 0 | 1 = 'all') =>
     reqJson<Record<string, unknown>>('/api/comfy/start', {

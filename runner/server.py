@@ -264,9 +264,13 @@ class PipelineManager:
         self.queue_path = RUNS_DIR / "_batch_queue.json"
         self.batch_queue: list[str] = []
         self.queue_paused: bool = False
+        self.folders_path = RUNS_DIR / "_folders.json"
+        self.folders: list[dict[str, Any]] = []
+        self.folder_assignments: dict[str, str] = {}
         RUNS_DIR.mkdir(parents=True, exist_ok=True)
         self._recover_stale_runs()
         self._load_queue()
+        self._load_folders()
 
     @property
     def active_run_id(self) -> str | None:
@@ -765,11 +769,124 @@ class PipelineManager:
     def _state_path(self, run_id: str) -> Path:
         return self._run_dir(run_id) / "run_state.json"
 
+    def _load_folders(self) -> None:
+        self.folders = []
+        self.folder_assignments = {}
+        if not self.folders_path.is_file():
+            return
+        try:
+            data = json.loads(self.folders_path.read_text(encoding="utf-8"))
+            seen_ids: set[str] = set()
+            for item in data.get("folders") or []:
+                if not isinstance(item, dict):
+                    continue
+                fid = str(item.get("id") or "").strip()
+                fname = re.sub(r"\s+", " ", str(item.get("name") or "").strip())[:64]
+                if not fid or not fname or fid in seen_ids:
+                    continue
+                seen_ids.add(fid)
+                entry: dict[str, Any] = {
+                    "id": fid,
+                    "name": fname,
+                    "created_at": float(item.get("created_at") or time.time()),
+                }
+                if item.get("updated_at") is not None:
+                    entry["updated_at"] = float(item["updated_at"])
+                self.folders.append(entry)
+            raw_assign = data.get("assignments") or {}
+            if isinstance(raw_assign, dict):
+                for rid, fid in raw_assign.items():
+                    if isinstance(rid, str) and isinstance(fid, str) and fid in seen_ids:
+                        self.folder_assignments[rid] = fid
+        except Exception:
+            self.folders = []
+            self.folder_assignments = {}
+
+    def _save_folders(self) -> None:
+        payload = json.dumps(
+            {
+                "folders": list(self.folders),
+                "assignments": dict(self.folder_assignments),
+                "updated_at": time.time(),
+            },
+            indent=2,
+            ensure_ascii=False,
+        ) + "\n"
+        tmp = self.folders_path.with_name(f"._folders_{uuid.uuid4().hex[:8]}.tmp")
+        try:
+            tmp.write_text(payload, encoding="utf-8")
+            os.replace(tmp, self.folders_path)
+        except Exception:
+            try:
+                tmp.unlink(missing_ok=True)
+            except Exception:
+                pass
+            self.folders_path.write_text(payload, encoding="utf-8")
+        self.broadcast("folders_update", self.folders_payload())
+
+    def folders_payload(self) -> dict[str, Any]:
+        return {
+            "folders": list(self.folders),
+            "assignments": dict(self.folder_assignments),
+        }
+
+    def create_folder(self, name: str) -> dict[str, Any]:
+        clean = re.sub(r"\s+", " ", str(name or "").strip())[:64]
+        if not clean:
+            raise ValueError("Folder name is required.")
+        folder = {
+            "id": f"fld_{uuid.uuid4().hex[:8]}",
+            "name": clean,
+            "created_at": time.time(),
+        }
+        self.folders.append(folder)
+        self._save_folders()
+        return folder
+
+    def rename_folder(self, folder_id: str, name: str) -> dict[str, Any]:
+        clean = re.sub(r"\s+", " ", str(name or "").strip())[:64]
+        if not clean:
+            raise ValueError("Folder name is required.")
+        for f in self.folders:
+            if f["id"] == folder_id:
+                f["name"] = clean
+                f["updated_at"] = time.time()
+                self._save_folders()
+                return f
+        raise KeyError("Folder not found.")
+
+    def delete_folder(self, folder_id: str) -> dict[str, Any]:
+        before = len(self.folders)
+        self.folders = [f for f in self.folders if f["id"] != folder_id]
+        if len(self.folders) == before:
+            raise KeyError("Folder not found.")
+        unassigned = [rid for rid, fid in self.folder_assignments.items() if fid == folder_id]
+        for rid in unassigned:
+            self.folder_assignments.pop(rid, None)
+        self._save_folders()
+        return {"deleted_id": folder_id, "unassigned_count": len(unassigned)}
+
+    def move_run_to_folder(self, run_id: str, folder_id: str | None) -> dict[str, Any]:
+        if not self._state_path(run_id).is_file():
+            raise FileNotFoundError("Run not found.")
+        target = str(folder_id).strip() if folder_id is not None else ""
+        if not target:
+            self.folder_assignments.pop(run_id, None)
+            self._save_folders()
+            return {"run_id": run_id, "folder_id": None}
+        if not any(f["id"] == target for f in self.folders):
+            raise KeyError("Folder not found.")
+        self.folder_assignments[run_id] = target
+        self._save_folders()
+        return {"run_id": run_id, "folder_id": target}
+
     def load_run(self, run_id: str) -> dict[str, Any] | None:
         p = self._state_path(run_id)
         if not p.is_file():
             return None
-        return json.loads(p.read_text(encoding="utf-8"))
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["folder_id"] = self.folder_assignments.get(data.get("id", run_id))
+        return data
 
     def save_run(self, state: dict[str, Any]) -> None:
         p = self._state_path(state["id"])
@@ -785,17 +902,21 @@ class PipelineManager:
             except Exception:
                 pass
             p.write_text(payload, encoding="utf-8")
-        self.broadcast("run_update", state)
+        self.broadcast("run_update", {**state, "folder_id": self.folder_assignments.get(state["id"])})
 
     def list_runs(self) -> list[dict[str, Any]]:
         runs = []
         if not RUNS_DIR.exists():
             return runs
         for d in sorted(RUNS_DIR.iterdir(), reverse=True):
+            if not d.is_dir():
+                continue
             sp = d / "run_state.json"
             if sp.is_file():
                 try:
-                    runs.append(json.loads(sp.read_text(encoding="utf-8")))
+                    data = json.loads(sp.read_text(encoding="utf-8"))
+                    data["folder_id"] = self.folder_assignments.get(data.get("id", d.name))
+                    runs.append(data)
                 except Exception:
                     pass
         return runs
@@ -2424,9 +2545,50 @@ def build_app(mgr: PipelineManager) -> web.Application:
     async def api_list_runs(_req: web.Request) -> web.Response:
         return web.json_response({
             "runs": mgr.list_runs(),
+            "folders": list(mgr.folders),
+            "folder_assignments": dict(mgr.folder_assignments),
             "active_run_id": mgr.active_run_id,
             "active_run_ids": list(mgr.active_tasks.keys()),
         })
+
+    async def api_list_folders(_req: web.Request) -> web.Response:
+        return web.json_response(mgr.folders_payload())
+
+    async def api_create_folder(req: web.Request) -> web.Response:
+        body = await req.json() if req.can_read_body else {}
+        try:
+            folder = mgr.create_folder(body.get("name", ""))
+            return web.json_response({"status": "ok", "folder": folder, **mgr.folders_payload()})
+        except ValueError as exc:
+            return web.json_response({"error": str(exc)}, status=400)
+
+    async def api_rename_folder(req: web.Request) -> web.Response:
+        folder_id = req.match_info["folder_id"]
+        body = await req.json() if req.can_read_body else {}
+        try:
+            folder = mgr.rename_folder(folder_id, body.get("name", ""))
+            return web.json_response({"status": "ok", "folder": folder, **mgr.folders_payload()})
+        except ValueError as exc:
+            return web.json_response({"error": str(exc)}, status=400)
+        except KeyError as exc:
+            return web.json_response({"error": str(exc)}, status=404)
+
+    async def api_delete_folder(req: web.Request) -> web.Response:
+        folder_id = req.match_info["folder_id"]
+        try:
+            res = mgr.delete_folder(folder_id)
+            return web.json_response({"status": "ok", **res, **mgr.folders_payload()})
+        except KeyError as exc:
+            return web.json_response({"error": str(exc)}, status=404)
+
+    async def api_move_run_folder(req: web.Request) -> web.Response:
+        run_id = req.match_info["run_id"]
+        body = await req.json() if req.can_read_body else {}
+        try:
+            res = mgr.move_run_to_folder(run_id, body.get("folder_id"))
+            return web.json_response({"status": "ok", **res, **mgr.folders_payload()})
+        except (FileNotFoundError, KeyError) as exc:
+            return web.json_response({"error": str(exc)}, status=404)
 
     async def api_get_run(req: web.Request) -> web.Response:
         st = mgr.load_run(req.match_info["run_id"])
@@ -2458,6 +2620,13 @@ def build_app(mgr: PipelineManager) -> web.Application:
             return web.json_response({"error": err}, status=409)
         step_by_step = bool(body.get("step_by_step", True))
         state = mgr.create_run(name, prompt, anim_motions[0]["prompt"], vert_num, seed, ordered, step_by_step=step_by_step, retopo_mode=retopo_mode, anim_motions=anim_motions, pose_mode=pose_mode, d3d_quality=d3d_quality)
+        req_folder_id = body.get("folder_id")
+        if req_folder_id:
+            try:
+                mgr.move_run_to_folder(state["id"], str(req_folder_id))
+                state["folder_id"] = str(req_folder_id)
+            except (FileNotFoundError, KeyError):
+                pass
         mgr.active_tasks[state["id"]] = asyncio.create_task(mgr.run_pipeline(state["id"], ordered, step_by_step=step_by_step, gpu_slot=slot))
         return web.json_response(state)
 
@@ -2770,8 +2939,14 @@ def build_app(mgr: PipelineManager) -> web.Application:
     app.router.add_post("/api/comfy/start", api_start_comfy)
     app.router.add_post("/api/blender/start", api_start_blender)
     app.router.add_get("/api/runs", api_list_runs)
+    app.router.add_get("/api/folders", api_list_folders)
+    app.router.add_post("/api/folders", api_create_folder)
+    app.router.add_patch("/api/folders/{folder_id}", api_rename_folder)
+    app.router.add_post("/api/folders/{folder_id}/rename", api_rename_folder)
+    app.router.add_delete("/api/folders/{folder_id}", api_delete_folder)
     app.router.add_get("/api/runs/{run_id}", api_get_run)
     app.router.add_post("/api/runs", api_create_run)
+    app.router.add_post("/api/runs/{run_id}/folder", api_move_run_folder)
     app.router.add_post("/api/runs/{run_id}/approve", api_approve_next)
     app.router.add_post("/api/runs/{run_id}/mode", api_set_mode)
     app.router.add_post("/api/runs/{run_id}/motions", api_update_motions)

@@ -40,11 +40,19 @@ export interface MotionItem {
   duration: number
 }
 
+export interface ProjectFolder {
+  id: string
+  name: string
+  created_at: number
+  updated_at?: number
+}
+
 export interface RunState {
   id: string
   name: string
   slug: string
   prompt: string
+  folder_id?: string | null
   pose_mode?: PoseMode
   d3d_quality?: D3dQuality
   anim_prompt?: string

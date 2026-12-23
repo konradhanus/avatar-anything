@@ -9,7 +9,6 @@ import {
   Download,
   FastForward,
   FileBox,
-  FolderPlus,
   Globe,
   Layers,
   ListOrdered,
@@ -17,7 +16,6 @@ import {
   Moon,
   Pause,
   Play,
-  RefreshCw,
   RotateCw,
   Send,
   Sparkles,
@@ -49,6 +47,7 @@ import { SUPPORTED_LANGUAGES, useI18n, type LangCode } from './i18n/translations
 import { Viewport3D } from './components/Viewport3D'
 import { McpDialog } from './components/McpDialog'
 import { MotionsEditor } from './components/MotionsEditor'
+import { ProjectsSidebar } from './components/ProjectsSidebar'
 import {
   DEFAULT_STAGES_META,
   type Artifact,
@@ -56,6 +55,7 @@ import {
   type MotionItem,
   type NavItem,
   type PoseMode,
+  type ProjectFolder,
   type ReadinessItem,
   type RetopoMode,
   type RunMode,
@@ -162,6 +162,8 @@ export default function App() {
 
   // Projects & active run
   const [runs, setRuns] = useState<RunState[]>([])
+  const [folders, setFolders] = useState<ProjectFolder[]>([])
+  const [folderAssignments, setFolderAssignments] = useState<Record<string, string>>({})
   const [currentRun, setCurrentRun] = useState<RunState | null>(null)
   const [draftMode, setDraftMode] = useState(false)
   const [draftHint, setDraftHint] = useState<string | null>(null)
@@ -271,7 +273,7 @@ export default function App() {
       document.querySelectorAll('[data-glass-host]').forEach((el) => el.dispatchEvent(new Event('glass-measure')))
     })
     return () => cancelAnimationFrame(id)
-  }, [runs.length, stagesMeta.length, stageArtifacts.length, compareMode, aiBannerMsg, animMotions.length])
+  }, [runs.length, folders.length, stagesMeta.length, stageArtifacts.length, compareMode, aiBannerMsg, animMotions.length])
 
   const selectedArtifact: Artifact | null = useMemo(() => {
     if (!stageArtifacts.length) return null
@@ -358,6 +360,10 @@ export default function App() {
         const d = await api.listRuns()
         const list = d.runs || []
         setRuns(list)
+        if (Array.isArray(d.folders)) setFolders(d.folders)
+        if (d.folder_assignments && typeof d.folder_assignments === 'object') {
+          setFolderAssignments(d.folder_assignments)
+        }
         if (autoOpen && !autoOpenedRef.current && !currentRunIdRef.current && !draftModeRef.current && list.length > 0) {
           autoOpenedRef.current = true
           await openRun(list[0].id)
@@ -365,6 +371,88 @@ export default function App() {
       } catch {}
     },
     [openRun],
+  )
+
+  const handleCreateFolder = useCallback(
+    async (name: string): Promise<ProjectFolder | null> => {
+      try {
+        const res = await api.createFolder(name)
+        setFolders(res.folders || [])
+        setFolderAssignments(res.assignments || {})
+        toast.success({ title: fmt(t.folderCreatedToast, { name: res.folder.name }) })
+        return res.folder
+      } catch (err) {
+        toast.error({ title: t.folderErrorToast, description: String(err) })
+        return null
+      }
+    },
+    [fmt, t],
+  )
+
+  const handleRenameFolder = useCallback(
+    async (folderId: string, name: string) => {
+      try {
+        const res = await api.renameFolder(folderId, name)
+        setFolders(res.folders || [])
+        setFolderAssignments(res.assignments || {})
+        toast.success({ title: fmt(t.folderRenamedToast, { name: res.folder.name }) })
+      } catch (err) {
+        toast.error({ title: t.folderErrorToast, description: String(err) })
+      }
+    },
+    [fmt, t],
+  )
+
+  const handleDeleteFolder = useCallback(
+    async (folderId: string) => {
+      const target = folders.find((f) => f.id === folderId)
+      try {
+        const res = await api.deleteFolder(folderId)
+        setFolders(res.folders || [])
+        setFolderAssignments(res.assignments || {})
+        toast.info({ title: fmt(t.folderDeletedToast, { name: target?.name || folderId }) })
+      } catch (err) {
+        toast.error({ title: t.folderErrorToast, description: String(err) })
+      }
+    },
+    [folders, fmt, t],
+  )
+
+  const handleMoveRunToFolder = useCallback(
+    async (runId: string, folderId: string | null) => {
+      const prevFolderId = folderAssignments[runId] || null
+      if (prevFolderId === folderId) return
+      const runObj = runs.find((r) => r.id === runId)
+      const folderObj = folderId ? folders.find((f) => f.id === folderId) : null
+      const prevAssignments = folderAssignments
+      setFolderAssignments((prev) => {
+        const next = { ...prev }
+        if (folderId) next[runId] = folderId
+        else delete next[runId]
+        return next
+      })
+      try {
+        const res = await api.moveRunToFolder(runId, folderId)
+        setFolders(res.folders || [])
+        setFolderAssignments(res.assignments || {})
+        if (folderId) {
+          toast.success({
+            title: fmt(t.folderMovedToast, {
+              project: runObj?.name || runId,
+              folder: folderObj?.name || folderId,
+            }),
+          })
+        } else {
+          toast.info({
+            title: fmt(t.folderUnfiledToast, { project: runObj?.name || runId }),
+          })
+        }
+      } catch (err) {
+        setFolderAssignments(prevAssignments)
+        toast.error({ title: t.folderErrorToast, description: String(err) })
+      }
+    },
+    [folderAssignments, folders, runs, fmt, t],
   )
 
   // Initial load + status polling
@@ -433,6 +521,11 @@ export default function App() {
           }
         } else if (event === 'queue_update' && data) {
           setStatusData((prev) => (prev ? { ...prev, batch_queue: data } : prev))
+        } else if (event === 'folders_update' && data) {
+          if (Array.isArray(data.folders)) setFolders(data.folders)
+          if (data.assignments && typeof data.assignments === 'object') {
+            setFolderAssignments(data.assignments)
+          }
         } else if (event === 'ai_activity' && data) {
           const text = data.summary || `AI wykonalo: ${data.tool}`
           setAiBannerMsg(text)
@@ -1149,113 +1242,30 @@ export default function App() {
         </GlassCard>
 
         {/* ================= 3-COLUMN WORKSPACE ================= */}
-        <main className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[260px_290px_minmax(0,1fr)]">
-          {/* COLUMN 1: PROJECTS SIDEBAR */}
-          <GlassCard tint={0.58} blur={12} optics={STUDIO_CARD_OPTICS} className="rounded-[26px]! p-3">
-            <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold">{t.projectsTitle}</h2>
-                <span className="lg-pill h-6! px-2! text-[11px]!">{runs.length}</span>
-              </div>
-              <GlassButton
-                size="sm"
-                pull={false}
-                aria-label={t.refreshProjects}
-                icon={<RefreshCw />}
-                onClick={() => refreshRuns(false)}
-              />
-            </div>
-
-            <div className="mb-3">
-              <GlassButton
-                size="sm"
-                pull={false}
-                material="tinted"
-                className="w-full justify-center bg-[#0088ff] text-white"
-                icon={<FolderPlus />}
-                onClick={() => startNewProjectDraft(null)}
-              >
-                {t.newProjectBtn}
-              </GlassButton>
-            </div>
-
-            <ul className="flex max-h-[700px] flex-col gap-2 overflow-y-auto pr-0.5">
-              {runs.length === 0 && (
-                <li className="rounded-2xl border border-dashed border-black/15 p-4 text-center text-xs opacity-65 dark:border-white/15">
-                  {t.noProjects}
-                </li>
-              )}
-              {runs.map((r) => {
-                const isActive = currentRun?.id === r.id
-                const thumb = r.stages?.['01_concept']?.artifacts?.find((a) => a.type === 'image')
-                const stVals = Object.values(r.stages || {})
-                const doneCnt = stVals.filter((s) => s.status === 'done' || s.status === 'waiting_approval').length
-                const gpuSlot = gpuSlots[r.id]
-
-                return (
-                  <li
-                    key={r.id}
-                    onClick={() => openRun(r.id)}
-                    className={`cursor-pointer rounded-2xl border p-2.5 transition-all ${
-                      isActive
-                        ? 'border-sky-500/70 bg-sky-500/12 shadow-sm dark:border-sky-400/60 dark:bg-sky-500/18'
-                        : 'border-black/8 bg-white/35 hover:border-black/20 hover:bg-white/55 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/22 dark:hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/10 bg-black/40 font-mono-code text-xs font-bold text-amber-400 dark:border-white/12">
-                        {thumb ? (
-                          <img src={thumb.url} alt={r.name} loading="lazy" className="size-full object-cover" />
-                        ) : (
-                          (r.name || '3D').slice(0, 2).toUpperCase()
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13px] font-semibold" title={r.name}>
-                          {r.name || r.id}
-                        </div>
-                        <div className="truncate text-[11px] opacity-60" title={r.prompt}>
-                          {r.prompt}
-                        </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-1 font-mono-code text-[10px]">
-                          <span className="rounded-full border border-emerald-500/35 bg-emerald-500/12 px-1.5 py-0.5 text-emerald-600 dark:text-emerald-300">
-                            {r.pose_mode === 'a_pose_wide' ? 'A-pose' : r.pose_mode === 'creature_neutral' ? t.poseAnimal : 'T-pose'}
-                          </span>
-                          <span className="rounded-full border border-black/10 bg-black/5 px-1.5 py-0.5 opacity-80 dark:border-white/12 dark:bg-white/8">
-                            D3D {r.d3d_quality || '1536'}
-                          </span>
-                          {gpuSlot !== undefined && (
-                            <span className="rounded-full border border-amber-500/50 bg-amber-500/20 px-1.5 py-0.5 font-bold text-amber-600 dark:text-amber-300">
-                              GPU{gpuSlot}
-                            </span>
-                          )}
-                          <span className="opacity-60">
-                            {doneCnt}/{stVals.length || 10} · {formatRunDate(r.created_at)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className={`lg-pill h-5! px-2! text-[10.5px]! ${badgeToneClass(r.status)}`}>
-                        {statusLabel(r.status)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(ev) => {
-                          ev.stopPropagation()
-                          startNewProjectDraft(r)
-                        }}
-                        className="cursor-pointer rounded-full border border-black/12 bg-white/50 px-2.5 py-0.5 text-[11px] font-medium transition hover:bg-white/80 dark:border-white/14 dark:bg-white/10 dark:hover:bg-white/20"
-                      >
-                        {t.cloneToTpose}
-                      </button>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          </GlassCard>
+        <main className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[276px_290px_minmax(0,1fr)]">
+          {/* COLUMN 1: PROJECTS & FOLDERS SIDEBAR */}
+          <ProjectsSidebar
+            runs={runs}
+            folders={folders}
+            folderAssignments={folderAssignments}
+            currentRunId={currentRun?.id || null}
+            gpuSlots={gpuSlots}
+            optics={STUDIO_CARD_OPTICS}
+            statusLabel={statusLabel}
+            badgeToneClass={badgeToneClass}
+            formatRunDate={formatRunDate}
+            formatPoseBadge={(pose) =>
+              pose === 'a_pose_wide' ? 'A-pose' : pose === 'creature_neutral' ? t.poseAnimal : 'T-pose'
+            }
+            onOpenRun={(rid) => openRun(rid)}
+            onRefresh={() => refreshRuns(false)}
+            onNewProject={() => startNewProjectDraft(null)}
+            onCloneRun={(r) => startNewProjectDraft(r)}
+            onCreateFolder={handleCreateFolder}
+            onRenameFolder={handleRenameFolder}
+            onDeleteFolder={handleDeleteFolder}
+            onMoveRunToFolder={handleMoveRunToFolder}
+          />
 
           {/* COLUMN 2: 10-STAGE PIPELINE CHECKLIST */}
           <GlassCard tint={0.58} blur={12} optics={STUDIO_CARD_OPTICS} className="rounded-[26px]! p-3">
